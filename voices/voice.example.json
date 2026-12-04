@@ -1,0 +1,59 @@
+{
+  "teller": "爷爷",
+  "narrator": "elder_male",
+  "customized": false,
+  "segment_chars": 60,
+  "voices": {
+    "elder_male": {
+      "label": "爷爷（回忆者）",
+      "role": "七十多岁的男性，一辈子在乡镇生活，说话慢，爱停顿",
+      "gender": "男",
+      "age": 78,
+      "timbre": "偏低、略沙哑、不亮",
+      "accent": "带一点江南口音，不重",
+      "speed": "偏慢",
+      "emotion": "平静里带一点笑意，讲旧事不煽情"
+    },
+    "elder_female": {
+      "label": "奶奶（回忆者）",
+      "role": "七十多岁的女性，做过针线活，说话温和细碎",
+      "gender": "女",
+      "age": 76,
+      "timbre": "偏细、柔和、略带气声",
+      "accent": "带一点本地方言尾音",
+      "speed": "偏慢",
+      "emotion": "温和、耐心，讲到孩子时声音会软下来"
+    },
+    "daughter": {
+      "label": "女儿（旁白）",
+      "role": "五十岁上下的女性，替母亲整理回忆",
+      "gender": "女",
+      "age": 52,
+      "timbre": "中音、干净、克制",
+      "accent": "普通话，几乎无口音",
+      "speed": "中等",
+      "emotion": "克制、体贴，像在念一封家书"
+    },
+    "grandson": {
+      "label": "孙辈（引子）",
+      "role": "十七八岁的男学生，替爷爷念开场",
+      "gender": "男",
+      "age": 18,
+      "timbre": "清亮、偏薄",
+      "accent": "普通话",
+      "speed": "中等",
+      "emotion": "认真、稍拘谨，有点念课文的味道"
+    },
+    "neutral": {
+      "label": "纪录片旁白",
+      "role": "四十岁上下的男性旁白",
+      "gender": "男",
+      "age": 42,
+      "timbre": "中低音、沉稳",
+      "accent": "普通话",
+      "speed": "中等偏慢",
+      "emotion": "客观、留白，不代入情绪"
+    }
+  },
+  "chapter_overrides": {}
+}

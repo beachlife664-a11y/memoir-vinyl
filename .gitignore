@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+dist/
+dist.zip
+tts/seg/
+tts/norm/
+*.wav
+
+# 每个项目的配音成品可以提交（体积可控时），也可以忽略：
+# site/assets/audio/chapters/*.mp3

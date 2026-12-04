@@ -1,0 +1,1777 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>这些年，我慢慢讲给你听 · 老人回忆录</title>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0c0a08}
+body{font-family:"Songti SC","Noto Serif SC","STSong",serif}
+.geor{font-family:Georgia,"Times New Roman",serif}
+#backdrop{position:fixed;inset:0;z-index:0;background:#F2EAD9;transition:background-color 1.15s cubic-bezier(.22,.61,.36,1)}
+#bdDark{position:absolute;inset:0;background:#1A1612;display:none}
+#film{position:fixed;inset:0;z-index:2;pointer-events:none;transition:opacity .7s ease}
+#film .film-grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#film .film-vignette{position:absolute;inset:0;
+  background:radial-gradient(140% 120% at 50% 45%,transparent 60%,rgba(60,45,30,.09) 100%)}
+#film.chapter{opacity:0}
+#wrap{position:fixed;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;z-index:1}
+#frame{position:absolute;left:0;top:0;width:1440px;height:900px;overflow:hidden}
+.view{position:absolute;inset:0;transition:opacity .95s cubic-bezier(.22,.61,.36,1),transform .95s cubic-bezier(.22,.61,.36,1)}
+#home{z-index:1}
+#chapter{z-index:2;opacity:0;pointer-events:none;transform:scale(1.05)}
+#chapter.show{opacity:1;pointer-events:auto;transform:scale(1)}
+#home.hide{opacity:0;pointer-events:none;transform:scale(1.05)}
+
+/* ══════════════════ HOME (suitcase player) ══════════════════ */
+#home{--bg:#F2EAD9;--ink:#2A2118;--muted:#8B7F6B;--gold:#A8783E;
+  --line:rgba(42,33,24,.16);--card:rgba(255,253,248,.92);
+  background:transparent;color:var(--ink);
+  transition:color 1.15s cubic-bezier(.22,.61,.36,1)}
+#home .ui{position:absolute;inset:0;pointer-events:none}
+#home .cbtn{position:absolute;width:44px;height:44px;border-radius:50%;
+  background:rgba(255,253,248,.7);border:1px solid var(--line);color:var(--ink);
+  display:grid;place-items:center;cursor:pointer;pointer-events:auto;z-index:20;
+  box-shadow:0 6px 16px rgba(60,45,30,.1);transition:transform .4s,background .3s}
+#home .cbtn:hover{transform:scale(1.08);background:#fff}
+#home .cbtn svg{width:17px;height:17px}
+#home .cbtn.fs{right:24px;top:56px}
+#home .htitle{position:absolute;left:62px;top:40px;pointer-events:none;z-index:15}
+#home .eyebrow{position:absolute;right:62px;top:82px;left:auto;display:flex;align-items:center;gap:14px;margin-bottom:0}
+#home .eyebrow .en{font-family:Georgia,serif;font-size:11px;letter-spacing:.42em;color:var(--gold)}
+#home .eyebrow .bar{width:54px;height:1.5px;background:var(--gold);opacity:.6}
+#home .eyebrow .cn{font-size:12px;letter-spacing:.3em;opacity:.55}
+#home .art-title{width:214px;height:372px;margin-top:74px}
+#home #hTitleSvg{width:100%;height:100%;display:block;overflow:visible}
+#home .art-title.small{transform:scale(.9);transform-origin:left top}
+#home .rotate{position:absolute;right:52px;top:418px;pointer-events:auto;z-index:16;
+  display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer}
+#home .rotate .rb{width:58px;height:58px;border-radius:50%;background:var(--card);border:1px solid var(--line);
+  display:grid;place-items:center;box-shadow:0 10px 26px rgba(60,45,30,.12);transition:.4s}
+#home .rotate:hover .rb{transform:scale(1.08);background:#fff}
+#home .rotate .rb svg{width:22px;height:22px}
+#home .rotate .lab{font-family:Georgia,serif;font-size:10px;letter-spacing:.32em;color:var(--muted)}
+#home .player{position:absolute;left:50%;top:620px;transform:translateX(-50%);width:588px;height:84px;
+  pointer-events:auto;z-index:22;background:var(--card);border:1px solid rgba(255,255,255,.7);
+  border-radius:24px;box-shadow:0 22px 48px rgba(60,45,30,.16);display:flex;align-items:center;
+  gap:16px;padding:0 24px}
+#home .pthumb{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;
+  box-shadow:0 4px 10px rgba(60,45,30,.22);background:#ddd}
+#home .pthumb img{width:100%;height:100%;object-fit:cover}
+#home .pmeta{width:158px;flex:none;min-width:0}
+#home .pmeta .t{font-size:17px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .pmeta .s{font-size:10.5px;letter-spacing:.16em;color:var(--muted);margin-top:5px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+#home .pdivider{width:1px;height:44px;background:var(--line);margin:0 2px}
+#home .pctl{display:flex;align-items:center;gap:14px;flex:none}
+#home .pctl .hpp{width:52px;height:52px;border-radius:50%;border:0;background:#2A2118;color:#f6ecda;
+  cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 18px rgba(40,28,16,.35);transition:transform .3s}
+#home .pctl .hpp:hover{transform:scale(1.08)}
+#home .pctl .hpp svg{width:21px;height:21px}
+#home .pwave{display:flex;align-items:center;gap:3px;height:40px;flex:1;min-width:0;overflow:hidden}
+#home .pwave .b{width:4px;border-radius:3px;background:var(--gold);opacity:.9}
+#home .pwave.playing .b{animation:pw 1s ease-in-out infinite alternate}
+@keyframes pw{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+#home .pwave .b{transform-origin:center}
+#home .shelf-head{position:absolute;left:60px;right:60px;top:694px;display:flex;align-items:center;
+  gap:18px;z-index:16;pointer-events:none}
+#home .shelf-head .l{font-family:Georgia,serif;font-size:11px;letter-spacing:.38em;color:var(--muted);flex:none}
+#home .shelf-head .ln{flex:1;height:1px;background:var(--line)}
+#home .shelf-head .r{font-size:11px;letter-spacing:.24em;color:var(--muted);flex:none}
+#home .shelf{position:absolute;left:0;right:0;bottom:58px;height:128px;pointer-events:none;z-index:18}
+#home .shelf-track{position:absolute;left:0;right:0;top:6px;bottom:6px;display:flex;align-items:center;
+  padding-left:80px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;pointer-events:auto}
+#home .shelf-track::-webkit-scrollbar{display:none}
+#home .shelf-track.grab{cursor:grabbing}
+#home .album{position:relative;width:118px;height:116px;flex:none;margin-right:22px;cursor:pointer;z-index:2;
+  transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+#home .album:hover{transform:translateY(-5px)}
+#home .vinyl{position:absolute;left:18px;top:2px;width:96px;height:96px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#3a3a3f 0%,#232326 30%,#131315 58%,#0a0a0b 100%);
+  box-shadow:0 10px 14px rgba(40,28,16,.3);z-index:1;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+#home .vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:repeating-radial-gradient(circle at 50% 50%,transparent 0 2px,rgba(255,255,255,.05) 2px 3px,transparent 3px 5px);
+  -webkit-mask:radial-gradient(circle,#000 21%,transparent 22%);mask:radial-gradient(circle,#000 21%,transparent 22%)}
+#home .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 205deg,rgba(255,255,255,.16),transparent 14%,transparent 55%,
+    rgba(255,255,255,.06) 72%,transparent 86%);opacity:.7}
+#home .vinyl .vrim{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.1)}
+#home .vinyl .vlabel{position:absolute;left:50%;top:50%;width:44%;height:44%;transform:translate(-50%,-50%);
+  border-radius:50%;display:grid;place-items:center;color:#f6eeda;font-family:Georgia,serif;font-size:12px;
+  box-shadow:inset 0 0 6px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.12)}
+#home .album:hover .vinyl{transform:translateX(10px)}
+#home .album.cur{transform:scale(1.16);z-index:5}
+#home .album.cur:hover{transform:scale(1.16) translateY(-3px)}
+#home .album.cur .vinyl{transform:translateX(16px)}
+#home .album.cur .vinyl{animation:vspin 6.5s linear infinite paused}
+#home .album.cur.hplaying .vinyl{animation-play-state:running}
+@keyframes vspin{to{transform:translateX(16px) rotate(360deg)}}
+#home .cover{position:absolute;left:0;top:2px;width:104px;height:104px;border-radius:9px;z-index:2;overflow:hidden;
+  background:#e4d8bd;background-size:cover;background-position:center;
+  box-shadow:0 12px 18px rgba(40,28,16,.28);border:1px solid rgba(255,255,255,.35);transition:.45s}
+#home .cover .cv-top{position:absolute;left:0;right:0;top:0;height:26px;
+  background:linear-gradient(rgba(20,14,8,.55),transparent)}
+#home .cover .cv-era{position:absolute;left:9px;top:7px;font-family:Georgia,serif;font-size:9px;
+  letter-spacing:.14em;color:#f6ecda;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+#home .cover .cv-bot{position:absolute;left:0;right:0;bottom:0;height:48px;
+  background:linear-gradient(transparent,rgba(20,14,8,.66))}
+#home .cover .cv-name{position:absolute;left:9px;right:9px;bottom:8px;color:#f6ecda;font-size:13px;
+  line-height:1.18;letter-spacing:.06em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#home .album.cur .cover{box-shadow:0 0 0 2.5px rgba(212,172,102,.95),0 16px 24px rgba(40,28,16,.34)}
+#home .nav{position:absolute;bottom:48px;width:44px;height:44px;border-radius:50%;background:var(--card);
+  border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;cursor:pointer;
+  pointer-events:auto;z-index:30;box-shadow:0 8px 20px rgba(60,45,30,.18);transition:.4s}
+#home .nav:hover{transform:scale(1.1);background:#fff}
+#home .nav svg{width:18px;height:18px}
+#home .nav.prev{left:14px}#home .nav.next{right:14px}
+#home .hcredit{position:absolute;bottom:6px;right:52px;font-size:10px;letter-spacing:.14em;
+  opacity:.4;text-align:right;z-index:15}
+#home #hthree{position:absolute;inset:0;width:100%;height:100%;display:block}
+#home .loading{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:14px;
+  letter-spacing:.3em;opacity:.6;transform:translateY(-50%);transition:opacity .6s}
+#home .loading.gone{opacity:0}
+
+/* ══════════════════ TRANSITION FX ══════════════════ */
+#fx{position:absolute;inset:0;z-index:200;pointer-events:none;overflow:hidden}
+#fx .fx-title{position:absolute;top:0;left:0;display:flex;align-items:center;gap:3px;will-change:transform}
+#fx .fx-title .ch{display:inline-block;font-size:66px;font-weight:600;line-height:1;letter-spacing:.01em;
+  color:#2A2118;transform-origin:50% 80%}
+#fx .fx-title .ch.big{font-size:80px}
+#fx .fx-title .seal{display:inline-block;width:30px;height:30px;margin:0 0 6px 10px;
+  background:linear-gradient(150deg,#E0392D,#B52218);color:#fdeee9;border-radius:6px;
+  display:grid;place-items:center;font-size:15px;font-weight:700;transform:rotate(-5deg);
+  box-shadow:0 5px 12px rgba(181,34,24,.35)}
+#fx .fx-stage{position:absolute;inset:0;transition:opacity .5s}
+
+/* ══════════════════ CHAPTER (vinylist) ══════════════════ */
+#chapter{background:#EFE7D6;color:#2A2118}
+#chapter .dark{position:absolute;inset:0;z-index:1;background:#1A1612;
+  clip-path:polygon(-6px 0, 781px 0, 550px 792px, 550px 906px, -6px 906px)}
+#chapter .din{position:absolute;left:0;top:0;width:660px;height:792px;padding:50px 46px 30px;color:#EFE7D6;z-index:2;
+  clip-path:polygon(-6px 0, 781px 0, 550px 792px, 550px 906px, -6px 906px)}
+#chapter .dlogo{width:40px;height:40px;border-radius:10px;background:#EFE7D6;display:grid;place-items:center;
+  color:#1A1612;font-weight:700;font-size:16px}
+#chapter .dnav{position:absolute;top:58px;left:120px;display:flex;gap:30px;font-size:12px;color:#7E766C}
+#chapter .dnav span.sel{color:#EFE7D6}
+#chapter .profile{display:flex;align-items:center;gap:14px;margin-top:40px}
+#chapter .profile .av{width:42px;height:42px;border-radius:8px;overflow:hidden;background:#3a332a;flex:none}
+#chapter .profile .av img{width:100%;height:100%;object-fit:cover}
+#chapter .profile .nm{font-size:20px;font-weight:700}
+#chapter .profile .nm .cnt{font-size:14px;color:#9a928a}
+#chapter .profile .badge{background:#E0362B;color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;
+  margin-left:6px;letter-spacing:.08em}
+#chapter .profile .coll{font-size:10px;color:#7E766C;letter-spacing:.2em;margin-top:3px}
+#chapter .aside{font-size:54px;font-weight:700;line-height:1.05;margin-top:24px;white-space:nowrap}
+#chapter .aside .a{color:#EFE7D6;letter-spacing:.01em}#chapter .aside .side{color:#8a8278;font-style:italic;font-size:34px;margin-left:10px;vertical-align:6px}
+#chapter .aside .ic{font-size:18px;color:#8a8278;vertical-align:middle;margin-left:8px}
+#chapter .tlist{margin-top:20px;overflow-y:auto;height:312px;width:392px;display:flex;flex-direction:column;gap:4px;
+  scrollbar-width:none;mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent)}
+#chapter .tlist::-webkit-scrollbar{display:none}
+#chapter .trow{display:flex;align-items:center;gap:13px;height:54px;padding:0 12px;border-radius:12px;flex:none;
+  color:#a89f95;cursor:pointer}
+#chapter .trow .n{width:24px;font-size:13px;color:#7E766C;flex:none}
+#chapter .trow .cv{width:38px;height:38px;border-radius:8px;overflow:hidden;flex:none;background:#333}
+#chapter .trow .cv img{width:100%;height:100%;object-fit:cover}
+#chapter .trow .nm{flex:none;font-size:16px;min-width:150px}
+#chapter .trow .nm .tag{display:block;font-size:10px;color:#6f675e;letter-spacing:.1em;margin-top:2px}
+#chapter .trow .dur{font-size:13px;color:#8a8278;margin-left:4px}
+#chapter .trow .tr{color:#E0362B;font-size:11px;margin-left:4px;display:none}
+#chapter .trow.cur{background:#241F19;color:#fff}
+#chapter .trow.cur .n{color:#E0362B}
+#chapter .trow.cur .nm{font-weight:600}
+#chapter .trow.cur .nm .tag{color:#b3a99e}
+#chapter .trow.cur.cplaying .tr{display:inline}
+#chapter .light{position:absolute;inset:0;z-index:0}
+#chapter .rin{position:absolute;right:48px;top:96px;width:392px;bottom:112px;z-index:20;
+  display:flex;flex-direction:column}
+#chapter .rhead{display:flex;gap:15px;align-items:center;flex:none}
+#chapter .rhead .rh-cv{width:72px;height:72px;border-radius:9px;overflow:hidden;flex:none;
+  box-shadow:0 10px 20px rgba(60,45,30,.24)}
+#chapter .rhead .rh-cv img{width:100%;height:100%;object-fit:cover}
+#chapter .rhead .era{font-size:12px;color:#8b7f6b;letter-spacing:.06em}
+#chapter .rhead .album{font-size:24px;font-weight:700;margin-top:6px;line-height:1.2;letter-spacing:.02em;
+  display:inline-block;position:relative}
+#chapter .rhead .album::after{content:"";position:absolute;left:0;bottom:-7px;width:26px;height:3px;
+  border-radius:2px;background:#E0362B}
+#chapter .rhead .postcard-btn{margin-left:auto;align-self:flex-start;width:64px;height:62px;border-radius:14px;
+  border:1px solid rgba(120,100,72,.32);background:rgba(255,250,240,.12);color:#8a7c66;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px 7px;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .3s,color .3s,border-color .3s,box-shadow .3s;
+  box-shadow:0 4px 12px rgba(60,45,25,.06)}
+#chapter .rhead .postcard-btn svg{width:27px;height:27px;flex:none}
+#chapter .rhead .postcard-btn .pcb-txt{font-size:11px;letter-spacing:.14em;line-height:1;color:inherit;white-space:nowrap}
+#chapter .rhead .postcard-btn:hover{background:#E0362B;color:#fff;border-color:#E0362B;transform:translateY(-2px) rotate(-4deg);
+  box-shadow:0 10px 22px rgba(224,54,43,.3)}
+#chapter .rhead .postcard-btn:active{transform:scale(.92)}
+/* ── postcard flipbook ── */
+#card{position:absolute;inset:0;z-index:120;display:none;perspective:2200px}
+#card.show{display:block}
+#card .card-scrim{position:absolute;inset:0;background:rgba(28,20,14,.58);backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .45s}
+#card.show .card-scrim{opacity:1}
+#card .card-deck{position:absolute;left:50%;top:50%;width:460px;height:620px;transform:translate(-50%,-50%) rotate(-2deg) scale(.9);
+  opacity:0;transition:transform .55s cubic-bezier(.34,1.4,.5,1),opacity .45s;transform-style:preserve-3d}
+#card.show .card-deck{transform:translate(-50%,-50%) rotate(0deg) scale(1);opacity:1}
+.pc-cover,.pc-book{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;
+  box-shadow:0 38px 90px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.3);transform-style:preserve-3d}
+.pc-cover{transform-origin:left center;transition:transform .7s cubic-bezier(.6,.02,.3,1);
+  background:
+    radial-gradient(130% 108% at 50% 0%,rgba(0,0,0,0) 42%,rgba(0,0,0,.40)),
+    linear-gradient(150deg,var(--pc-leather,#8A5638) 0%,rgba(0,0,0,0) 62%),
+    url("assets/kraft.jpg") center/cover no-repeat;
+  background-blend-mode:normal,multiply,normal;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#efe7d6;
+  text-align:center;padding:38px;z-index:3}
+#card.opened .pc-cover{transform:rotateY(-172deg)}
+.pc-cover .pc-groove{width:118px;height:118px;border-radius:50%;border:1px solid rgba(239,231,214,.34);
+  display:grid;place-items:center;position:relative}
+.pc-cover .pc-groove::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px dashed rgba(239,231,214,.22)}
+.pc-cover .pc-groove::after{content:"";position:absolute;inset:20px;border-radius:50%;border:1px solid rgba(239,231,214,.18)}
+.pc-cover .pc-groove .dot{width:14px;height:14px;border-radius:50%;background:#efe7d6}
+.pc-cover .pc-era{font-size:12px;letter-spacing:.32em;opacity:.8}
+.pc-cover .pc-ti{font-size:32px;font-weight:700;line-height:1.25;letter-spacing:.04em}
+.pc-cover .pc-hint{font-size:11px;letter-spacing:.2em;opacity:.62;margin-top:14px}
+.pc-book{transform-origin:left center;z-index:1;background:#f6edd9;overflow:hidden;perspective:1400px}
+.pc-page{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;
+  background:radial-gradient(120% 90% at 80% 0,#fbf4e4,#f1e5cb);padding:40px 38px 56px}
+.pc-page.pcur{opacity:1;z-index:2}
+.pc-page .pp-stamp{position:absolute;top:26px;right:26px;width:74px;height:92px;border-radius:3px;overflow:hidden;
+  border:3px solid #fff;outline:1px solid rgba(120,90,50,.4);box-shadow:0 3px 8px rgba(80,55,20,.25);transform:rotate(4deg)}
+.pc-page .pp-stamp img{width:100%;height:100%;object-fit:cover}
+.pc-page .pp-post{position:absolute;top:30px;left:38px;width:120px;height:2px;background:rgba(120,90,50,.35)}
+.pc-page .pp-era{font-size:11px;letter-spacing:.28em;color:#9a7b4d;margin-top:30px}
+.pc-page .pp-ti{font-size:27px;font-weight:700;color:#3a2c1c;margin:8px 0 4px;line-height:1.25;letter-spacing:.02em}
+.pc-page .pp-rule{width:42px;height:2px;background:#c0402e;margin:6px 0 18px}
+.pc-page .pp-body{flex:1;overflow:hidden;font-size:14.5px;line-height:1.92;color:#4a3b29;text-align:justify;
+  font-family:"Songti SC","STSong","Noto Serif SC",serif}
+.pc-page .pp-body p{margin:0 0 13px;text-indent:2em}
+.pc-page .pp-foot{position:absolute;left:38px;right:38px;bottom:24px;display:flex;justify-content:space-between;
+  font-size:10px;letter-spacing:.18em;color:#a9906a;border-top:1px dashed rgba(120,90,50,.3);padding-top:10px}
+.pc-flip{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;z-index:5;pointer-events:none}
+.pc-flip .pf{position:absolute;inset:0;backface-visibility:hidden;border-radius:6px;overflow:hidden;
+  background:
+    linear-gradient(90deg,rgba(60,40,15,.18),rgba(0,0,0,0) 14%),
+    radial-gradient(120% 90% at 80% 0,#fbf4e4,#f1e5cb);padding:40px 38px 56px;
+  display:flex;flex-direction:column}
+.pc-flip .pf-back{transform:rotateY(180deg);
+  background:
+    linear-gradient(270deg,rgba(60,40,15,.18),rgba(0,0,0,0) 14%),
+    radial-gradient(120% 90% at 0 0,#fbf4e4,#f1e5cb)}
+.pc-flip .pf::after,.pc-flip .pf-back::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  backface-visibility:hidden;border-radius:6px}
+.pc-flip .pf::after{background:linear-gradient(90deg,rgba(0,0,0,.30),rgba(0,0,0,0) 40%)}
+.pc-flip .pf-back::after{background:linear-gradient(270deg,rgba(0,0,0,.30),rgba(0,0,0,0) 40%)}
+.pc-flip .pf .pp-body{flex:1;overflow:hidden;font-size:14.5px;line-height:1.92;color:#4a3b29;text-align:justify;
+  font-family:"Songti SC","STSong","Noto Serif SC",serif}
+.pc-flip .pf .pp-body p{margin:0 0 13px;text-indent:2em}
+.pc-flip .pf .pp-era{font-size:11px;letter-spacing:.28em;color:#9a7b4d;margin-top:30px}
+.pc-flip .pf .pp-ti{font-size:27px;font-weight:700;color:#3a2c1c;margin:8px 0 4px;line-height:1.25;letter-spacing:.02em}
+.pc-flip .pf .pp-rule{width:42px;height:2px;background:#c0402e;margin:6px 0 18px}
+.pc-flip .pf .pp-foot{position:absolute;left:38px;right:38px;bottom:24px;display:flex;justify-content:space-between;
+  font-size:10px;letter-spacing:.18em;color:#a9906a;border-top:1px dashed rgba(120,90,50,.3);padding-top:10px}
+.pc-flip .pf .pp-stamp{position:absolute;top:26px;right:26px;width:74px;height:92px;border-radius:3px;overflow:hidden;
+  border:3px solid #fff;outline:1px solid rgba(120,90,50,.4);box-shadow:0 3px 8px rgba(80,55,20,.25);transform:rotate(4deg)}
+.pc-flip .pf .pp-stamp img{width:100%;height:100%;object-fit:cover}
+/* text slowly reveals after a real page turn */
+@keyframes pcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* hidden (blank paper) state before the turn completes: next-page text must not appear early */
+.pc-page.pcPre .pp-stamp,.pc-page.pcPre .pp-era,.pc-page.pcPre .pp-ti,.pc-page.pcPre .pp-rule,
+.pc-page.pcPre .pp-body,.pc-page.pcPre .pp-foot{opacity:0 !important}
+.pc-page.pcIn .pp-stamp{animation:pcIn .55s ease .02s both}
+.pc-page.pcIn .pp-era{animation:pcIn .5s ease .04s both}
+.pc-page.pcIn .pp-ti{animation:pcIn .55s ease .10s both}
+.pc-page.pcIn .pp-rule{animation:pcIn .5s ease .16s both}
+.pc-page.pcIn .pp-body p{animation:pcIn .55s ease both}
+.pc-page.pcIn .pp-body p:nth-child(1){animation-delay:.20s}
+.pc-page.pcIn .pp-body p:nth-child(2){animation-delay:.26s}
+.pc-page.pcIn .pp-body p:nth-child(3){animation-delay:.32s}
+.pc-page.pcIn .pp-body p:nth-child(4){animation-delay:.38s}
+.pc-page.pcIn .pp-body p:nth-child(5){animation-delay:.44s}
+.pc-page.pcIn .pp-body p:nth-child(6){animation-delay:.50s}
+.pc-page.pcIn .pp-body p:nth-child(7){animation-delay:.56s}
+.pc-page.pcIn .pp-foot{animation:pcIn .5s ease .35s both}
+.pc-measure{position:fixed;left:-9999px;top:0;width:460px;height:620px;box-sizing:border-box;
+  padding:40px 38px 56px;display:flex;flex-direction:column;background:#f1e5cb;visibility:visible}
+.pc-measure .m-body{flex:1;overflow:hidden;font-size:14.5px;line-height:1.92;color:#4a3b29;text-align:justify;
+  font-family:"Songti SC","STSong","Noto Serif SC",serif}
+.pc-measure .m-body p{margin:0 0 13px;text-indent:2em}
+.pc-measure .m-era{font-size:11px;letter-spacing:.28em;color:#9a7b4d}
+.pc-measure .m-ti{font-size:27px;font-weight:700;color:#3a2c1c;line-height:1.25;margin:8px 0 4px}
+.pc-measure .m-rule{width:42px;height:2px;background:#c0402e;margin:6px 0 18px}
+.pc-flip .pf-body p{margin:0 0 13px;text-indent:2em}
+.pc-flip.flipping{transition:transform .72s cubic-bezier(.55,0,.25,1)}
+/* turning leaf darkens as it passes edge-on, sells the paper-lifting depth */
+@keyframes pfShadeF{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+@keyframes pfShadeB{0%{opacity:0}49%{opacity:0}50%{opacity:1}100%{opacity:0}}
+@keyframes pfLift{0%{box-shadow:0 0 0 rgba(0,0,0,0)}50%{box-shadow:0 26px 54px rgba(0,0,0,.42)}100%{box-shadow:0 0 0 rgba(0,0,0,0)}}
+.pc-flip.flipping .pf{animation:pfLift .72s cubic-bezier(.55,0,.25,1) both}
+.pc-flip.flipping .pf::after{animation:pfShadeF .72s cubic-bezier(.55,0,.25,1) both}
+.pc-flip.flipping .pf-back::after{animation:pfShadeB .72s cubic-bezier(.55,0,.25,1) both}
+.pc-close{position:absolute;top:34px;right:42px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.12);color:#f3ead8;cursor:pointer;display:grid;place-items:center;
+  transition:background .3s,transform .3s;z-index:6}
+.pc-close:hover{background:rgba(255,255,255,.26);transform:rotate(90deg)}
+.pc-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#f3ead8;cursor:pointer;
+  display:grid;place-items:center;transition:background .3s,transform .3s;z-index:6}
+.pc-nav:hover{background:rgba(255,255,255,.24)}
+.pc-prev{left:calc(50% - 300px)}.pc-next{right:calc(50% - 300px)}
+.pc-prev:disabled,.pc-next:disabled{opacity:.25;cursor:default}
+.pc-nav:not(:disabled):active{transform:translateY(-50%) scale(.9)}
+.pc-pager{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);color:#e8dcc2;font-size:13px;
+  letter-spacing:.28em;z-index:6}
+@media(max-width:760px){#card .card-deck{width:84vw;height:74vh}.pc-prev{left:12px}.pc-next{right:12px}}
+#chapter .rdiv{height:1px;background:rgba(42,33,24,.12);margin:18px 0 4px;flex:none}
+#chapter .lyr-box{position:relative;flex:1;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 13%,#000 87%,transparent)}
+#chapter .lyr-list{position:absolute;left:0;right:0;top:0;will-change:transform}
+#chapter .lyr-line{display:flex;align-items:baseline;gap:12px;padding:9px 10px;font-size:15px;line-height:1.5;
+  color:#9a9080;opacity:.5;transition:opacity .4s,color .4s,font-size .4s}
+#chapter .lyr-line .ln{width:18px;flex:none;font-size:11px;color:#c1b8a6}
+#chapter .lyr-line.cur{color:#2A2118;font-size:18px;font-weight:700;opacity:1}
+#chapter .lyr-line.cur .ln{color:#E0362B}
+#chapter .lyr-line.near{opacity:.78}
+#chapter #cstage{position:absolute;left:352px;top:0;width:660px;height:674px;z-index:10}
+/* fixed bottom bar: spans the full viewport, flush at the very bottom, scales with fit */
+#cBottombar{position:fixed;left:0;right:0;bottom:0;z-index:30;opacity:0;pointer-events:none;
+  transition:opacity .6s ease}
+#cBottombar.show{opacity:1;pointer-events:auto}
+#cBottombar .cb-back{position:fixed;left:0;bottom:0;width:calc(156px*var(--fs));height:calc(96px*var(--fs));
+  background:#fff;display:grid;place-items:center;cursor:pointer;
+  clip-path:polygon(0 0,100% 0,calc(100% - 18px*var(--fs)) 100%,0 100%)}
+#cBottombar .cb-back .ar{width:calc(34px*var(--fs));height:calc(34px*var(--fs));color:#1A1612}
+#cBottombar .cb-pp{position:fixed;left:calc(138px*var(--fs));width:calc(694px*var(--fs));bottom:0;
+  height:calc(96px*var(--fs));background:#15110d;display:flex;align-items:center;
+  gap:calc(16px*var(--fs));padding:0 calc(40px*var(--fs)) 0 calc(30px*var(--fs));
+  clip-path:polygon(calc(18px*var(--fs)) calc(7px*var(--fs)),100% 0,
+  calc(100% - 26px*var(--fs)) 100%,0 100%)}
+#cBottombar .cb-pp .stop{width:calc(14px*var(--fs));height:calc(14px*var(--fs));background:#6b635a;flex:none;cursor:pointer}
+#cBottombar .cb-pp .pp{width:calc(26px*var(--fs));height:calc(26px*var(--fs));display:grid;place-items:center;
+  color:#E0362B;flex:none;cursor:pointer}
+#cBottombar .cb-pp .pp .ipa{display:block}#cBottombar .cb-pp .pp .ipau{display:none}
+#cBottombar .cb-pp .ct{font-size:calc(13px*var(--fs));color:#E0362B;width:calc(38px*var(--fs));flex:none}
+#cBottombar .cb-pp .wave{flex:1;height:calc(48px*var(--fs));cursor:pointer}
+#cBottombar .cb-pp .tt{font-size:calc(12px*var(--fs));color:#8a8278;width:calc(34px*var(--fs));flex:none}
+#cBottombar .cb-on{position:fixed;right:0;bottom:0;width:calc(128px*var(--fs));height:calc(96px*var(--fs));
+  background:#15110d;display:grid;place-items:center;
+  clip-path:polygon(calc(20px*var(--fs)) 0,100% 0,100% 100%,0 100%)}
+#cBottombar .cb-on .on{width:calc(48px*var(--fs));height:calc(48px*var(--fs));border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#ef544a,#b9231c);color:#fff;display:grid;place-items:center;
+  font-size:calc(11px*var(--fs));font-weight:700;cursor:pointer}
+#chapter .ccredit{position:absolute;bottom:53px;left:150px;font-size:10px;letter-spacing:.12em;
+  color:#9a9183;opacity:.55;z-index:5}
+/* chapter entry animations */
+#chapter .dark,#chapter .din,#chapter .rin,#chapter .ccredit{opacity:0}
+#chapter.show .dark{animation:cf 1s .05s both}
+#chapter.show .din{animation:cL 1s .15s cubic-bezier(.22,.61,.36,1) both}
+#chapter.show .rin{animation:cR 1s .55s cubic-bezier(.22,.61,.36,1) both}
+#chapter.show .ccredit{animation:cf 1.1s 1.15s both}
+@keyframes cf{from{opacity:0}to{opacity:1}}
+@keyframes cL{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
+@keyframes cR{from{opacity:0;transform:translateX(90px)}to{opacity:1;transform:none}}
+@keyframes cUp{from{opacity:0;transform:translateY(90px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="backdrop"><div id="bdDark"></div></div>
+<div id="film"><div class="film-grain"></div><div class="film-vignette"></div></div>
+<div id="cBottombar">
+  <div class="cb-back" id="cBack"><div class="ar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></div></div>
+  <div class="cb-pp">
+    <div class="stop" id="cStop"></div>
+    <div class="pp" id="cPp">
+      <svg class="ipa" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 5.5v13L20 12z"/></svg>
+      <svg class="ipau" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></div>
+    <span class="ct geor" id="cCt">0:00</span>
+    <svg class="wave" id="cWave" viewBox="0 0 600 48" preserveAspectRatio="none"></svg>
+    <span class="tt geor" id="cTt">4:10</span></div>
+  <div class="cb-on"><div class="on" id="cOn">ON</div></div>
+</div>
+<div id="wrap"><div id="frame">
+
+  <!-- ══════════ HOME ══════════ -->
+  <div class="view" id="home">
+    <canvas id="hthree"></canvas>
+    <div class="eyebrow"><span class="en">MEMOIR</span><span class="bar"></span>
+      <span class="cn">这 些 年 ， 我 慢 慢 讲 给 你 听</span></div>
+    <div class="ui">
+      <button class="cbtn fs" aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <header class="htitle">
+        <div class="art-title" id="hTitle"><svg id="hTitleSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 980" preserveAspectRatio="xMidYMid meet"><defs><filter id="bl0" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="13"/></filter><filter id="bl1" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter><filter id="bl2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter><filter id="bl3" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter><filter id="bl4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="13"/></filter><filter id="bl5" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter></defs><g class="tc" data-c="从"><g transform="translate(155.7,24) skewX(-8) scale(0.1445,0.1700)"><path d="M673.223388671875 771.614501953125Q679.12841796875 643.70947265625 695.033447265625 528.564208984375Q710.9384765625 413.4189453125 743.6060791015625 313.24853515625Q776.273681640625 213.078125 832.4189453125 129.28759765625Q888.564208984375 45.4970703125 974.854736328125 -20.603515625L972.044677734375 -31.698486328125Q951.815673828125 -32.93310546875 937.7738037109375 -42.2794189453125Q923.73193359375 -51.625732421875 915.447021484375 -74.994384765625Q837.77099609375 -6.944091796875 788.5028076171875 84.245849609375Q739.234619140625 175.435791015625 710.6591796875 284.7430419921875Q682.083740234375 394.05029296875 669.2960205078125 516.094970703125Q656.50830078125 638.1396484375 652.6982421875 768.804443359375Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M673.223388671875 771.614501953125Q672.12841796875 678.48046875 668.6759033203125 585.3184814453125Q665.223388671875 492.156494140625 650.8909912109375 402.1341552734375Q636.55859375 312.11181640625 603.10888671875 227.9442138671875Q569.6591796875 143.776611328125 509.06982421875 67.726318359375Q448.48046875 -8.323974609375 351.0615234375 -73.08935546875L335.8212890625 -56.46923828125Q422.201171875 10.625732421875 475.7486572265625 87.435791015625Q529.296142578125 164.245849609375 558.606201171875 249.6033935546875Q587.916259765625 334.9609375 599.6788330078125 426.3883056640625Q611.44140625 517.815673828125 613.7039794921875 614.0028076171875Q615.966552734375 710.18994140625 615.966552734375 809.46923828125L707.50830078125 799.70947265625Q706.50830078125 789.51953125 699.318359375 781.614501953125Q692.12841796875 773.70947265625 673.223388671875 771.614501953125Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M262.346435546875 804.944091796875 352.26806640625 795.184326171875Q351.26806640625 784.994384765625 343.673095703125 777.1368408203125Q336.078125 769.279296875 317.078125 767.184326171875Q315.078125 694.8603515625 311.6256103515625 611.6033935546875Q308.173095703125 528.346435546875 295.9356689453125 439.776611328125Q283.6982421875 351.206787109375 256.7960205078125 261.5391845703125Q229.893798828125 171.87158203125 180.7318115234375 87.226318359375Q131.56982421875 2.5810546875 54.625732421875 -72.279296875L38.29052734375 -55.6591796875Q105.91064453125 20.625732421875 148.53076171875 106.4832763671875Q191.15087890625 192.3408203125 214.77099609375 282.745849609375Q238.39111328125 373.15087890625 248.106201171875 463.9832763671875Q257.8212890625 554.815673828125 260.0838623046875 641.05029296875Q262.346435546875 727.284912109375 262.346435546875 804.944091796875Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl0)" transform="translate(0,1000) scale(1,-1)"/><path d="M274.60888671875 452.60888671875Q339.173095703125 403.50830078125 379.7177734375 357.88818359375Q420.262451171875 312.26806640625 441.5250244140625 272.793212890625Q462.78759765625 233.318359375 468.64794921875 202.653564453125Q474.50830078125 171.98876953125 468.7513427734375 153.5614013671875Q462.994384765625 135.134033203125 449.5 131.5614013671875Q436.005615234375 127.98876953125 419.106201171875 142.793212890625Q413.676025390625 177.983154296875 396.7681884765625 218.1982421875Q379.8603515625 258.413330078125 357.094970703125 299.4384765625Q334.32958984375 340.463623046875 308.9217529296875 378.1312255859375Q283.513916015625 415.798828125 260.1787109375 445.798828125Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl0)" transform="translate(0,1000) scale(1,-1)"/></g></g><g class="tc" data-c="时"><g transform="translate(224.4,152) skewX(-8) scale(0.1428,0.1680)"><path d="M325.05029296875 455.1396484375V425.32958984375H109.84912109375V455.1396484375Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M327.765380859375 748.05029296875V718.240234375H112.564208984375V748.05029296875Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M291.9609375 748.05029296875 325 785.374267578125 398.223388671875 727.29052734375Q394.12841796875 721.195556640625 381.8658447265625 716.1480712890625Q369.603271484375 711.1005859375 354.603271484375 708.005615234375V71.46923828125Q354.603271484375 68.374267578125 346.963623046875 62.994384765625Q339.323974609375 57.614501953125 329.1619873046875 53.734619140625Q319 49.854736328125 309.48046875 49.854736328125H301.9609375V748.05029296875Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M84.53076171875 777.614501953125 149.078125 748.05029296875H136.983154296875V22.804443359375Q136.983154296875 20.614501953125 131.6759033203125 15.5921630859375Q126.36865234375 10.56982421875 116.34912109375 6.6424560546875Q106.32958984375 2.715087890625 92.240234375 2.715087890625H84.53076171875V748.05029296875Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M822.603271484375 813.1396484375Q820.6982421875 803.044677734375 812.1982421875 795.9971923828125Q803.6982421875 788.94970703125 785.603271484375 786.854736328125V15.6982421875Q785.603271484375 -7.9609375 778.8909912109375 -26.6229248046875Q772.1787109375 -45.284912109375 749.6368408203125 -57.6396484375Q727.094970703125 -69.994384765625 679.106201171875 -75.279296875Q676.01123046875 -61.905029296875 669.8687744140625 -51.79052734375Q663.726318359375 -41.676025390625 652.156494140625 -34.726318359375Q638.776611328125 -26.776611328125 613.87158203125 -20.6593017578125Q588.966552734375 -14.5419921875 547.826904296875 -10.067138671875V4.742919921875Q547.826904296875 4.742919921875 568.0643310546875 3.242919921875Q588.3017578125 1.742919921875 615.776611328125 0.242919921875Q643.25146484375 -1.257080078125 667.63134765625 -2.757080078125Q692.01123046875 -4.257080078125 701.201171875 -4.257080078125Q718.8212890625 -4.257080078125 725.1788330078125 1.1954345703125Q731.536376953125 6.64794921875 731.536376953125 20.26806640625V823.804443359375Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M884.56982421875 650.983154296875Q884.56982421875 650.983154296875 892.9022216796875 644.00830078125Q901.234619140625 637.033447265625 914.1619873046875 626.2261962890625Q927.08935546875 615.4189453125 941.5167236328125 602.6591796875Q955.944091796875 589.8994140625 967.134033203125 578.32958984375Q963.134033203125 562.32958984375 941.84912109375 562.32958984375H389.0390625L381.0390625 592.1396484375H839.765380859375Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M327.765380859375 164.184326171875V134.374267578125H112.564208984375V164.184326171875Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl1)" transform="translate(0,1000) scale(1,-1)"/><path d="M451.240234375 441.55859375Q509.51953125 408.318359375 544.9217529296875 373.2708740234375Q580.323974609375 338.223388671875 597.634033203125 305.653564453125Q614.944091796875 273.083740234375 617.9468994140625 246.513916015625Q620.94970703125 219.944091796875 613.8826904296875 203.6591796875Q606.815673828125 187.374267578125 593.106201171875 183.8966064453125Q579.396728515625 180.4189453125 562.7822265625 195.033447265625Q561.162109375 235.12841796875 541.896728515625 278.9384765625Q522.63134765625 322.74853515625 495.055908203125 363.6060791015625Q467.48046875 404.463623046875 438.6201171875 433.843505859375Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl1)" transform="translate(0,1000) scale(1,-1)"/></g></g><g class="tc" data-c="间"><g transform="translate(139.4,278) skewX(-8) scale(0.1836,0.2160)"><path d="M656.726318359375 564.70947265625V534.8994140625H339.223388671875V564.70947265625Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M654.296142578125 377.08935546875V347.279296875H341.318359375V377.08935546875Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M623.497314453125 564.70947265625 655.156494140625 599.273681640625 722.6201171875 545.044677734375Q718.715087890625 540.1396484375 708.6424560546875 535.234619140625Q698.56982421875 530.32958984375 684.854736328125 528.32958984375V83.78759765625Q684.854736328125 80.59765625 677.3575439453125 75.837890625Q669.8603515625 71.078125 659.745849609375 67.00830078125Q649.63134765625 62.9384765625 640.016845703125 62.9384765625H632.40234375V564.70947265625Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M311.67041015625 593.798828125 374.88818359375 564.70947265625H363.932861328125V66.173095703125Q363.932861328125 62.793212890625 351.723388671875 54.533447265625Q339.513916015625 46.273681640625 319.3798828125 46.273681640625H311.67041015625V564.70947265625Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M207.837890625 694.184326171875Q205.837890625 683.8994140625 198.242919921875 676.7569580078125Q190.64794921875 669.614501953125 171.88818359375 667.424560546875V-54.43017578125Q171.88818359375 -58.6201171875 165.74853515625 -63.68994140625Q159.60888671875 -68.759765625 149.8519287109375 -72.2821044921875Q140.094970703125 -75.804443359375 129.29052734375 -75.804443359375H118.77099609375V704.84912109375Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M857.201171875 752.234619140625V722.424560546875H391.653564453125L382.653564453125 752.234619140625Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M821.447021484375 752.234619140625 850.865966796875 789.74853515625 929.08935546875 731.3798828125Q924.08935546875 725.3798828125 911.874267578125 719.8323974609375Q899.6591796875 714.284912109375 884.564208984375 712.18994140625V16.318359375Q884.564208984375 -6.15087890625 878.4468994140625 -24.67041015625Q872.32958984375 -43.18994140625 851.1201171875 -54.9971923828125Q829.91064453125 -66.804443359375 784.49169921875 -71.994384765625Q782.49169921875 -58.715087890625 776.99169921875 -48.2430419921875Q771.49169921875 -37.77099609375 760.206787109375 -30.916259765625Q747.206787109375 -22.966552734375 724.896728515625 -17.3492431640625Q702.586669921875 -11.73193359375 665.016845703125 -7.447021484375V9.173095703125Q665.016845703125 9.173095703125 683.016845703125 7.7205810546875Q701.016845703125 6.26806640625 726.016845703125 4.3155517578125Q751.016845703125 2.363037109375 773.4693603515625 0.9105224609375Q795.921875 -0.5419921875 804.016845703125 -0.5419921875Q820.636962890625 -0.5419921875 826.0419921875 4.9580078125Q831.447021484375 10.4580078125 831.447021484375 23.173095703125V752.234619140625Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M654.44140625 174.0390625V144.22900390625H341.463623046875V174.0390625Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl2)" transform="translate(0,1000) scale(1,-1)"/><path d="M176.044677734375 841.804443359375Q229.273681640625 818.60888671875 262.0306396484375 793.8463134765625Q294.78759765625 769.083740234375 311.8099365234375 745.013916015625Q328.832275390625 720.944091796875 332.452392578125 701.4468994140625Q336.072509765625 681.94970703125 330.3853759765625 669.1424560546875Q324.6982421875 656.335205078125 311.6312255859375 654.145263671875Q298.564208984375 651.955322265625 282.759765625 662Q274.664794921875 688.854736328125 254.44970703125 720.6396484375Q234.234619140625 752.424560546875 210.424560546875 782.5670166015625Q186.614501953125 812.70947265625 164.51953125 833.994384765625Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl2)" transform="translate(0,1000) scale(1,-1)"/></g></g><g class="tc" data-c="里"><g transform="translate(234.3,452) skewX(-8) scale(0.1190,0.1400)"><path d="M133.1005859375 199.05029296875H748.162109375L794.39111328125 256.323974609375Q794.39111328125 256.323974609375 803.0084228515625 249.444091796875Q811.625732421875 242.564208984375 825.0279541015625 231.8994140625Q838.43017578125 221.234619140625 852.9273681640625 209.0223388671875Q867.424560546875 196.81005859375 880.184326171875 185.240234375Q879.08935546875 177.240234375 871.994384765625 173.240234375Q864.8994140625 169.240234375 853.8994140625 169.240234375H141.1005859375Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M776.97216796875 769.094970703125H766.97216796875L800.39111328125 805.893798828125L874.564208984375 749.05029296875Q869.6591796875 743.05029296875 857.8966064453125 737.5028076171875Q846.134033203125 731.955322265625 831.0390625 728.955322265625V324.56982421875Q831.0390625 321.474853515625 823.1619873046875 316.594970703125Q815.284912109375 311.715087890625 804.885498046875 307.8826904296875Q794.486083984375 304.05029296875 784.776611328125 304.05029296875H776.97216796875Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M169.486083984375 769.094970703125V798.4189453125L229.742919921875 769.094970703125H810.73193359375V740.18994140625H224.363037109375V313.43017578125Q224.363037109375 310.955322265625 217.62841796875 306.195556640625Q210.893798828125 301.435791015625 200.8994140625 297.865966796875Q190.905029296875 294.296142578125 178.815673828125 294.296142578125H169.486083984375Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M182.46923828125 577.6201171875H807.776611328125V548.715087890625H182.46923828125Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M471.586669921875 769.240234375H526.033447265625V-27.044677734375H471.586669921875Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M43.48046875 -11.1396484375H822.927490234375L869.63134765625 46.798828125Q869.63134765625 46.798828125 878.296142578125 39.823974609375Q886.9609375 32.84912109375 900.9581298828125 22.08935546875Q914.955322265625 11.32958984375 929.5474853515625 -0.9776611328125Q944.1396484375 -13.284912109375 956.994384765625 -24.94970703125Q952.994384765625 -40.044677734375 929.70947265625 -40.044677734375H52.385498046875Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl3)" transform="translate(0,1000) scale(1,-1)"/><path d="M182.46923828125 387.48046875H807.776611328125V358.575439453125H182.46923828125Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl3)" transform="translate(0,1000) scale(1,-1)"/></g></g><g class="tc" data-c="走"><g transform="translate(142.2,580) skewX(-8) scale(0.1768,0.2080)"><path d="M560.463623046875 443.3798828125Q559.463623046875 433.3798828125 552.05859375 426.8798828125Q544.653564453125 420.3798828125 527.55859375 418.284912109375V-7.055908203125H473.776611328125V452.94970703125Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M561.653564453125 824.424560546875Q560.653564453125 814.424560546875 551.7960205078125 807.3770751953125Q542.9384765625 800.32958984375 524.74853515625 797.234619140625V482.3798828125H470.966552734375V834.804443359375Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M790.681640625 746.0390625Q790.681640625 746.0390625 798.7989501953125 739.6116943359375Q806.916259765625 733.184326171875 819.8184814453125 723.0670166015625Q832.720703125 712.94970703125 846.765380859375 701.2374267578125Q860.81005859375 689.525146484375 872.56982421875 678.05029296875Q868.56982421875 662.05029296875 847.18994140625 662.05029296875H160.1005859375L152.1005859375 691.8603515625H746.45263671875Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M872.25146484375 549.843505859375Q872.25146484375 549.843505859375 880.416259765625 543.4161376953125Q888.5810546875 536.98876953125 901.5782470703125 526.7764892578125Q914.575439453125 516.564208984375 928.6676025390625 504.8519287109375Q942.759765625 493.1396484375 954.614501953125 481.56982421875Q951.51953125 465.56982421875 928.234619140625 465.56982421875H62.575439453125L53.67041015625 495.3798828125H827.737548828125Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M272.474853515625 240.614501953125Q301.18994140625 164.944091796875 341.3575439453125 117.798828125Q381.525146484375 70.653564453125 435.645263671875 46.12841796875Q489.765380859375 21.603271484375 560.0279541015625 12.7457275390625Q630.29052734375 3.88818359375 720.1005859375 3.88818359375Q741.29052734375 3.88818359375 773.6229248046875 3.88818359375Q805.955322265625 3.88818359375 841.8826904296875 4.3406982421875Q877.81005859375 4.793212890625 911.18994140625 5.293212890625Q944.56982421875 5.793212890625 968.664794921875 5.88818359375V-8.73193359375Q951.8603515625 -10.396728515625 943.0531005859375 -22.27099609375Q934.245849609375 -34.145263671875 932.3408203125 -50.8994140625Q914.3408203125 -50.8994140625 886.3408203125 -50.8994140625Q858.3408203125 -50.8994140625 826.435791015625 -50.8994140625Q794.53076171875 -50.8994140625 765.1732177734375 -50.8994140625Q735.815673828125 -50.8994140625 716.005615234375 -50.8994140625Q622.91064453125 -50.8994140625 551.005615234375 -39.1619873046875Q479.1005859375 -27.424560546875 424.48046875 3.05029296875Q369.8603515625 33.525146484375 328.5726318359375 88.784912109375Q287.284912109375 144.044677734375 256.32958984375 232.08935546875Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M356.374267578125 353.1396484375Q350.6591796875 332.664794921875 318.374267578125 332.56982421875Q298.0390625 261.525146484375 262.323974609375 186.05029296875Q226.60888671875 110.575439453125 172.3966064453125 42.385498046875Q118.184326171875 -25.804443359375 40.715087890625 -75.8994140625L30 -64.184326171875Q95.81005859375 -10.759765625 142.575439453125 63.18994140625Q189.3408203125 137.1396484375 220.0838623046875 218.51953125Q250.826904296875 299.8994140625 266.307373046875 376.614501953125Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl4)" transform="translate(0,1000) scale(1,-1)"/><path d="M786.5810546875 348.55859375Q786.5810546875 348.55859375 794.745849609375 342.1312255859375Q802.91064453125 335.703857421875 815.9078369140625 325.4915771484375Q828.905029296875 315.279296875 842.9971923828125 303.5670166015625Q857.08935546875 291.854736328125 868.944091796875 280.284912109375Q865.84912109375 264.284912109375 842.564208984375 264.284912109375H502.81005859375V294.094970703125H742.067138671875Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl4)" transform="translate(0,1000) scale(1,-1)"/></g></g><g class="tc" data-c="来"><g transform="translate(220.1,746) skewX(-8) scale(0.1530,0.1800)"><path d="M48.29052734375 387.525146484375H815.97216796875L862.486083984375 445.798828125Q862.486083984375 445.798828125 871.1033935546875 438.8714599609375Q879.720703125 431.944091796875 893.6229248046875 421.279296875Q907.525146484375 410.614501953125 922.5223388671875 397.94970703125Q937.51953125 385.284912109375 950.279296875 373.715087890625Q946.279296875 358.6201171875 923.994384765625 358.6201171875H57.195556640625Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M98.3408203125 679H774.3017578125L820.625732421875 735.273681640625Q820.625732421875 735.273681640625 829.195556640625 728.8463134765625Q837.765380859375 722.4189453125 850.715087890625 711.754150390625Q863.664794921875 701.08935546875 878.1619873046875 688.924560546875Q892.6591796875 676.759765625 904.513916015625 665.18994140625Q902.60888671875 657.18994140625 896.3714599609375 653.18994140625Q890.134033203125 649.18994140625 879.134033203125 649.18994140625H106.3408203125Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M470.776611328125 835.8994140625 560.74853515625 826.044677734375Q558.843505859375 816.044677734375 551.343505859375 808.544677734375Q543.843505859375 801.044677734375 524.653564453125 798.044677734375V-52.240234375Q524.653564453125 -56.525146484375 517.9189453125 -62.18994140625Q511.184326171875 -67.854736328125 501.3323974609375 -71.924560546875Q491.48046875 -75.994384765625 481.5810546875 -75.994384765625H470.776611328125Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M526.653564453125 381.18994140625Q560.083740234375 324.759765625 609.10888671875 272.304443359375Q658.134033203125 219.84912109375 716.254150390625 175.0362548828125Q774.374267578125 130.223388671875 837.6368408203125 95.4580078125Q900.8994140625 60.692626953125 961.8994140625 38.642333984375L960.804443359375 28.452392578125Q942.525146484375 26.59765625 927.9581298828125 14.818359375Q913.39111328125 3.0390625 907.726318359375 -16.474853515625Q829.536376953125 20.715087890625 753.8408203125 78.025146484375Q678.145263671875 135.335205078125 615.424560546875 209.9776611328125Q552.703857421875 284.6201171875 510.318359375 371.664794921875Z" fill="#262626" transform="translate(0,1000) scale(1,-1)"/><path d="M439.977783203125 381.18994140625H502.279296875V366.094970703125Q430.0390625 244.385498046875 311.58935546875 142.6005859375Q193.1396484375 40.815673828125 47.720703125 -27.8994140625L37.005615234375 -11.46923828125Q122.3408203125 36.815673828125 198.2486572265625 100.8380126953125Q274.156494140625 164.8603515625 336.2794189453125 236.43017578125Q398.40234375 308 439.977783203125 381.18994140625Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl5)" transform="translate(0,1000) scale(1,-1)"/><path d="M223.39111328125 629.854736328125Q271.43017578125 601.70947265625 299.9022216796875 572.114501953125Q328.374267578125 542.51953125 341.9217529296875 515.44970703125Q355.46923828125 488.3798828125 356.6619873046875 466.6676025390625Q357.854736328125 444.955322265625 350.3826904296875 432.0279541015625Q342.91064453125 419.1005859375 329.701171875 417.48046875Q316.49169921875 415.8603515625 301.877197265625 428.3798828125Q299.97216796875 459.854736328125 285.23193359375 495.3072509765625Q270.49169921875 530.759765625 250.7989501953125 564.259765625Q231.106201171875 597.759765625 210.865966796875 623.1396484375Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl5)" transform="translate(0,1000) scale(1,-1)"/><path d="M722.156494140625 627.614501953125 807.74853515625 587.575439453125Q803.74853515625 580.29052734375 794.153564453125 575.29052734375Q784.55859375 570.29052734375 769.36865234375 573.1005859375Q737.134033203125 527.005615234375 697.804443359375 482.48046875Q658.474853515625 437.955322265625 621.955322265625 408.240234375L607.43017578125 418.8603515625Q634.48046875 456.43017578125 666.245849609375 512.784912109375Q698.01123046875 569.1396484375 722.156494140625 627.614501953125Z" fill="#2a2a2a" opacity="0.82" filter="url(#bl5)" transform="translate(0,1000) scale(1,-1)"/></g></g><g class="tc-eng"><text x="305" y="695" text-anchor="start" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="27" fill="#262626">through time</text></g></svg></div>
+      </header>
+      <div class="rotate" id="rotateBtn">
+        <div class="rb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div>
+        <div class="lab">ROTATE</div>
+      </div>
+      <div class="player">
+        <div class="pthumb"><img id="pThumb" src="assets/covers/c0.jpg"></div>
+        <div class="pmeta">
+          <div class="t" id="pTitle">从时间里走来</div>
+          <div class="s" id="pSub">序章 · 一位庄稼人的口述回忆录</div></div>
+        <div class="pdivider"></div>
+        <div class="pctl">
+          <button class="hpp" id="hpp"><svg id="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.89l10.8-6.86c.62-.4.62-1.3 0-1.7L9.56 4.25C8.87 3.84 8 4.34 8 5.14z"/></svg>
+            <svg id="icPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
+        </div>
+        <div class="pwave" id="pWave"></div>
+      </div>
+      <div class="shelf-head">
+        <span class="l">CHOOSE A RECORD · 选 一 张 唱 片</span>
+        <span class="ln"></span><span class="r" id="hShelfCount">九 章 · 九 张 唱 片</span></div>
+      <div class="shelf"><div class="shelf-track" id="hTrack"></div></div>
+      <button class="nav prev" id="navPrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="nav next" id="navNext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></button>
+      <div class="hcredit">“Юность 301” 唱机 · © k4v8uy · CC BY 4.0</div>
+      <div class="loading" id="hLoading">唱 机 安 放 中</div>
+    </div>
+  </div>
+
+  <!-- ══════════ CHAPTER ══════════ -->
+  <div class="view" id="chapter">
+    <div class="dark"></div>
+    <div class="din">
+      <div style="display:flex;align-items:center">
+        <div class="dlogo geor">◉</div>
+        <div class="dnav"><span class="sel">the years · pressed on vinyl</span></div></div>
+      <div class="profile">
+        <div class="av"><img id="pAv" src="assets/covers/c0.jpg"></div>
+        <div>
+          <div class="nm"><span id="cTitleTop">从时间里走来</span> <span class="cnt" id="cCount">(9)</span><span class="badge">序言</span></div>
+          <div class="coll geor" id="cColl">COLLECTION · 九 章 口 述</div></div>
+      </div>
+      <div class="aside"><span class="a">Time</span><span class="side">Ode</span><span class="ic">♫</span></div>
+      <div class="tlist" id="cTlist"></div>
+    </div>
+    <div class="light"></div>
+    <div class="rin">
+      <div class="rhead">
+        <div class="rh-cv"><img id="rhCv" src="assets/covers/c0.jpg"></div>
+        <div><div class="era" id="rhEra">第 1 章 · 前言</div>
+          <div class="album" id="rhAlbum">从时间里走来</div></div>
+        <button class="postcard-btn" id="cCard" title="翻开本章明信片" aria-label="翻开本章明信片">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="1.6"/>
+            <path d="M3 7.2l9 6.2 9-6.2"/>
+            <path d="M14.6 5.2l3.6 3.3 3.6-3.3" opacity="0"/>
+            <path d="M3 19l7.2-6.4"/>
+            <path d="M21 19l-7.2-6.4"/>
+            <rect x="16.4" y="7.4" width="3.2" height="3.6" rx="0.4"/>
+          </svg>
+          <span class="pcb-txt">阅读全文</span>
+        </button></div>
+      <div class="rdiv"></div>
+      <div class="lyr-box"><div class="lyr-list" id="lyrList"></div></div>
+    </div>
+    <canvas id="cstage"></canvas>
+    <div class="ccredit">唱机 “Toca Discos” · © vmmaniac · CC BY 4.0　·　唱片 “Юность 301” · © k4v8uy · CC BY 4.0</div>
+  </div>
+
+  <!-- ══════════ POSTCARD FLIPBOOK ══════════ -->
+  <div id="card">
+    <div class="card-scrim"></div>
+    <div class="card-deck" id="cardDeck">
+      <div class="pc-cover" id="pcCover"></div>
+      <div class="pc-book" id="pcBook">
+        <div class="pc-page" id="pcPage"></div>
+        <div class="pc-flip" id="pcFlip"></div>
+      </div>
+    </div>
+    <button class="pc-close" id="pcClose" aria-label="合上下">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <button class="pc-nav pc-prev" id="pcPrev" aria-label="上一页">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="pc-nav pc-next" id="pcNext" aria-label="下一页">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="pc-pager geor" id="pcPager"></div>
+  </div>
+
+  <!-- ══════════ TRANSITION FX ══════════ -->
+  <div id="fx">
+    <div class="fx-title" id="fxTitle"></div>
+  </div>
+
+</div></div>
+
+<script>
+/* Scale the fixed 1440×900 stage to fit any viewport (letterbox, keeps internal
+   coordinates so the 3D / hard-match calibration stays pixel-accurate). */
+(function(){
+  var wrap=document.getElementById('wrap');
+  var bd=document.getElementById('backdrop');
+  var bdDark=document.getElementById('bdDark');
+  var BW=1440, BH=900;
+  function updateBackdrop(){
+    var bg=window.__bg||'#F2EAD9';
+    bd.style.backgroundColor=bg;
+    if(window.__inChapter){
+      var fr=document.getElementById('frame').getBoundingClientRect();
+      var k=fr.width/BW, fl=fr.left, ft=fr.top;
+      var Xtop=fl+781*k, Xbot=fl+550*k, Ybot=ft+792*k;
+      var vh=window.innerHeight;
+      bdDark.style.display='block';
+      bdDark.style.clipPath='polygon(-2000px -2000px,'+Xtop+'px -2000px,'+Xtop+'px '+ft+'px,'+
+        Xbot+'px '+Ybot+'px,'+Xbot+'px '+(vh+2000)+'px,-2000px '+(vh+2000)+'px)';
+    } else {
+      bdDark.style.display='none';
+    }
+  }
+  function fit(){
+    var s=Math.min(window.innerWidth/BW, window.innerHeight/BH);
+    var L=Math.round((window.innerWidth-BW*s)/2);
+    var T=Math.round((window.innerHeight-BH*s)/2);
+    wrap.style.left=L+'px';
+    wrap.style.top=T+'px';
+    wrap.style.transform='scale('+s+')';
+    document.documentElement.style.setProperty('--fs',s);
+    updateBackdrop();
+  }
+  window.updateBackdrop=updateBackdrop;
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',function(){setTimeout(fit,200);});
+  fit();
+})();
+</script>
+<script src="assets/chapters.js"></script>
+<script src="assets/memoir.js"></script>
+<script src="assets/lyrics.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+window.__THREE=THREE;
+
+/* 资源解析：静态站点走相对路径；build.py --mode inline 会写入 window.__A 的绝对 URL */
+const A=window.__A||{};
+const coverSrc=i=>(A.covers&&A.covers[i])||('assets/covers/c'+i+'.jpg');
+const vinylSrc=i=>(A.vinyl&&A.vinyl[i])||('assets/vinyl_'+i+'.png');
+const chapAudioSrc=i=>(A.chapterAudio&&A.chapterAudio[i])||('assets/audio/chapters/ch'+i+'.mp3');
+const modelSrc=(k,fb)=>(A.models&&A.models[k])||fb;
+window.__A=A;
+
+
+/* ═══════════════════ DATA ═══════════════════ */
+const CHAPTERS = (window.CHAPTERS && window.CHAPTERS.length) ? window.CHAPTERS : [
+ {era:'序 章',year:'PROLOGUE',name:'前言',title:'从时间里走来',tag:'PROLOGUE',leather:'#8A5638',bg:'#F2EAD9',hue:.065},
+ {era:'1940 年代',year:'1940',name:'土炕上的童年',title:'土炕上的童年',tag:'1940',leather:'#6E4326',bg:'#E9D8B8',hue:.060},
+ {era:'1950 年代',year:'1950',name:'挎着书包上学去',title:'挎着书包上学去',tag:'1950',leather:'#3D5164',bg:'#E2E4E1',hue:.580},
+ {era:'1960 年代',year:'1960',name:'饿肚子的青春',title:'饿肚子的青春',tag:'1960',leather:'#565F45',bg:'#DDDFD1',hue:.240},
+ {era:'1970 年代',year:'1970',name:'一个人撑起一个家',title:'一个人撑起一个家',tag:'1970',leather:'#7C3B2C',bg:'#E8D9D2',hue:.020},
+ {era:'1980 年代',year:'1980',name:'分田到户的日子',title:'分田到户的日子',tag:'1980',leather:'#876422',bg:'#EFE2C0',hue:.105},
+ {era:'1990 年代',year:'1990',name:'孩子们一个个走了',title:'孩子们一个个走了',tag:'1990',leather:'#2C5A56',bg:'#D9E4E2',hue:.520},
+ {era:'2000 年代',year:'2000',name:'人老了，世界快了',title:'人老了，世界快了',tag:'2000',leather:'#764450',bg:'#EAD9DA',hue:.960},
+ {era:'如 今',year:'NOW',name:'回望',title:'回望',tag:'NOW',leather:'#473E36',bg:'#E2DDD4',hue:.070},
+];
+
+/* ═══════════════ SITE CONFIG (改这里：标题/副标题/话术) ═══════════════ */
+const CN_NUM=['零','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五'];
+const SITE=Object.assign({
+  title:'从时间里走来',
+  subtitle:'一位庄稼人的口述回忆录',
+  eyebrow:'这 些 年 ， 我 慢 慢 讲 给 你 听',
+  collection:'口 述',
+}, window.SITE||{});
+const CN=CHAPTERS.length;
+function cnNum(n){return CN_NUM[n]||String(n);}
+
+function applySiteLabels(){
+  const sc=document.getElementById('hShelfCount');
+  if(sc)sc.textContent=cnNum(CN)+' 章 · '+cnNum(CN)+' 张 唱 片';
+  const ct=document.getElementById('cTitleTop'); if(ct)ct.textContent=SITE.title;
+  const cc=document.getElementById('cCount'); if(cc)cc.textContent='('+CN+')';
+  const cl=document.getElementById('cColl'); if(cl)cl.textContent='COLLECTION · '+cnNum(CN)+' 章 '+SITE.collection;
+  const eb=document.querySelector('#home .eyebrow .cn'); if(eb)eb.textContent=SITE.eyebrow;
+}
+document.addEventListener('DOMContentLoaded',applySiteLabels);
+
+function shade(hex,k){const n=parseInt(hex.slice(1),16);
+  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.min(255,Math.round(r*k));g=Math.min(255,Math.round(g*k));b=Math.min(255,Math.round(b*k));
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');}
+const LYRICS=window.LYRICS||[];
+const LYRIC_TOT=LYRICS.map(L=>L.reduce((a,x)=>a+x.dur,0));
+// real narration durations (assets/audio/chapters/chN.mp3) — the master clock
+const CH_TOT=[41.56,42.49,41.8,38.01,33.21,33.48,39.17,38.01,37.06];
+const cAudio=new Audio();
+cAudio.preload='auto';
+let audioCh=-1;
+window.__cAudio=cAudio;
+window.__cState=()=>({cPlaying,cCur,ph,audioCh});
+cAudio.addEventListener('ended',()=>{
+  if(cCur<CN-1)selectChapter(cCur+1,true);else stopChapter();
+});
+function fmtTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+
+/* ─────── background music beds (seamless loop, mood per chapter) ─────── */
+const HOME_VOL=0.30, CH_VOL=0.14;
+const mA=new Audio(),mB=new Audio();
+mA.loop=true;mB.loop=true;mA.preload='auto';mB.preload='auto';
+let mCur=mA,mIdle=mB,mTrack=null;
+function musicSrc(t){return (A.music&&A.music[t])||('assets/audio/music/'+t+'.mp3');}
+function switchMusic(track,vol,dur){
+  dur=dur||1.3;
+  if(mTrack===track){ if(Math.abs(mCur.volume-vol)>0.01)tween(mCur,dur,{volume:vol},easeIO);return; }
+  const out=mCur,inn=mIdle;
+  inn.src=musicSrc(track);inn.loop=true;inn.volume=0;
+  const p=inn.play();if(p&&p.catch)p.catch(()=>{});
+  tween(inn,dur,{volume:vol},easeIO);
+  tween(out,dur,{volume:0},easeIO,()=>{out.pause();try{out.currentTime=0;}catch(e){}});
+  mCur=inn;mIdle=out;mTrack=track;
+}
+window.__music=()=>({track:mTrack,vol:mCur.volume,src:mCur.src.split('/').pop(),paused:mCur.paused});
+window.__lyrBoundaries=(ch)=>{loadLyrics(ch);return {lines:cum.length,last:cum[cum.length-1],target:CH_TOT[ch],first:cum.slice(0,3)};};
+function kickHomeMusic(){ if(mTrack===null)switchMusic('home',HOME_VOL,1.6); }
+window.addEventListener('pointerdown',function _k(){kickHomeMusic();window.removeEventListener('pointerdown',_k);});
+window.addEventListener('keydown',function _k2(){kickHomeMusic();window.removeEventListener('keydown',_k2);});
+
+/* ═══════════════════ HOME logic ═══════════════════ */
+let hCur=0, hPlaying=false, rpm=33.33;
+const hTrack=document.getElementById('hTrack');
+const albumEls=CHAPTERS.map((c,i)=>{
+  const el=document.createElement('div');el.className='album';
+  el.innerHTML=`<div class="vinyl"><div class="vrim"></div>
+    <div class="vlabel" style="background:radial-gradient(circle at 36% 30%,${shade(c.leather,1.25)},${c.leather} 62%,${shade(c.leather,.72)})">${c.tag==='PROLOGUE'?'序':c.tag==='NOW'?'今':c.tag.slice(2)}</div>
+    <div class="vhole"></div></div>
+    <div class="cover" style="background-image:linear-gradient(180deg,rgba(20,14,8,.18),transparent 30%),url('${coverSrc(i)}')">
+      <div class="cv-top"></div><span class="cv-era">${c.year}</span>
+      <div class="cv-bot"></div><span class="cv-name">${c.name}</span></div>`;
+  el.addEventListener('click',()=>goToRecord(i));
+  hTrack.appendChild(el);return el;
+});
+function centerAlbum(i,smooth=true){
+  const el=albumEls[i];
+  const target=el.offsetLeft-(hTrack.clientWidth-el.offsetWidth)/2;
+  hTrack.scrollTo({left:target,behavior:smooth?'smooth':'auto'});
+}
+/* home mini waveform */
+const pWave=document.getElementById('pWave');
+for(let i=0;i<18;i++){
+  const b=document.createElement('span');b.className='b';
+  const r=Math.sin(i*12.9898)*43758.5453;const rr=r-Math.floor(r);
+  b.style.height=(10+Math.round(rr*18))+'px';
+  b.style.animationDelay=(-(i*0.09)).toFixed(2)+'s';
+  b.style.animationDuration=(0.8+rr*0.5).toFixed(2)+'s';
+  pWave.appendChild(b);
+}
+pWave.classList.add('playing');
+let leatherMat, homeHue=CHAPTERS[0].hue, homeMix=0, homeMixTarget=0;
+let slideBusy=false;
+/* ── Persistent 9-machine strip ──────────────────────────────────────────────
+   All nine players are laid out once (behind the loading screen) in a row, each
+   fixed to its chapter colour/record. Switching is then a PURE glide of that row
+   along one bezier curve — nothing is created or destroyed at click time, so the
+   intermediate machines never "pop in"; they are already off-screen and simply
+   streak past. Off-screen machines are frustum-culled (idle renders only the
+   active one). The real hModel stays hidden and is swapped in only for the
+   home→chapter transition. */
+const STRIP_SPACING=1.2;
+let homeStrip=null,stripM=[],hActiveSpinner=null;
+function activeModel(){return stripM.length?stripM[hCur]:hModel;}
+/* only the machine at/near the centre casts a ground shadow, so an off-screen neighbour
+   never bleeds a shadow into the idle frame; shadowMeshes are cached per machine. */
+function updateStripShadows(){
+  if(!homeStrip)return;
+  const centerLocal=HBASE.x-homeStrip.position.x;
+  homeStrip.children.forEach(cl=>{
+    const near=Math.abs(cl.position.x-centerLocal)<1.05;
+    const list=cl.userData.shadowMeshes;
+    if(!list)return;
+    for(let k=0;k<list.length;k++)list[k].castShadow=near;
+  });
+}
+function activateHome(i){
+  hCur=i;const c=CHAPTERS[i];
+  albumEls.forEach((el,j)=>el.classList.toggle('cur',j===i));
+  document.getElementById('pTitle').textContent=c.title;
+  document.getElementById('pSub').textContent=c.era+' · '+SITE.subtitle;
+  document.getElementById('pThumb').src=coverSrc(i);
+  document.getElementById('home').style.backgroundColor='transparent';
+  window.__bg=c.bg; if(window.updateBackdrop)window.updateBackdrop();
+  if(stripM[i])hActiveSpinner=stripM[i].getObjectByName('record_spinner');
+  window.__hActiveSpinner=hActiveSpinner;
+}
+function buildStrip(){
+  if(homeStrip||!hModel||!hDiscMat)return;
+  ensureSweepMats();
+  homeStrip=new THREE.Group();
+  for(let i=0;i<CHAPTERS.length;i++){
+    const cl=makeMachineClone(i,HBASE.x+i*STRIP_SPACING);
+    cl.rotation.set(0,0,0);
+    const sm=[];cl.traverse(o=>{if(o.isMesh)sm.push(o);});
+    cl.userData.shadowMeshes=sm;
+    stripM.push(cl);homeStrip.add(cl);
+  }
+  homeStrip.position.set(0,0,0);
+  hScene.add(homeStrip);
+  hModel.visible=false;
+  activateHome(0);
+  updateStripShadows();
+  window.__homeStrip=homeStrip;
+}
+/* one continuous bezier glide to target chapter (fast through the middle) */
+function glideTo(target){
+  if(target<0||target>CHAPTERS.length-1)return;
+  if(target===hCur){centerAlbum(target);return;}
+  if(slideBusy||!homeStrip)return;
+  slideBusy=true;
+  const fromX=homeStrip.position.x,toX=-target*STRIP_SPACING;
+  const n=Math.abs(target-hCur),dur=0.30+0.13*n;
+  const albumPos=()=>{const el=albumEls[target];
+    return el.offsetLeft+el.offsetWidth/2-hTrack.clientWidth/2;};
+  const sStart=hTrack.scrollLeft,sEnd=albumPos();
+  const proxy={p:0};let last=hCur;
+  tween(proxy,dur,{p:1},easeIO5,()=>{
+    homeStrip.position.x=toX;
+    activateHome(target);
+    const c=CHAPTERS[target];
+    homeHue=c.hue;homeMix=1;applyHomeVinyl(target);
+    centerAlbum(target);
+    slideBusy=false;
+  },()=>{
+    const e=proxy.p;
+    homeStrip.position.x=fromX+(toX-fromX)*e;
+    hTrack.scrollLeft=sStart+(sEnd-sStart)*e;
+    const ci=Math.round(-homeStrip.position.x/STRIP_SPACING);
+    if(ci!==last&&ci>=0&&ci<CHAPTERS.length){last=ci;activateHome(ci);}
+  });
+}
+function goToRecord(target){glideTo(target);}
+albumEls[0].classList.add('cur');
+// drag / wheel / arrows
+let down=false,sx=0,sLeft=0,moved=false,activeId=null;
+hTrack.addEventListener('pointerdown',e=>{down=true;moved=false;sx=e.clientX;sLeft=hTrack.scrollLeft;
+  activeId=e.pointerId;});
+hTrack.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;
+  if(Math.abs(dx)>5&&!moved){moved=true;hTrack.classList.add('grab');
+    try{hTrack.setPointerCapture(activeId);}catch(_){}}
+  if(moved)hTrack.scrollLeft=sLeft-dx;});
+hTrack.addEventListener('pointerup',()=>{down=false;hTrack.classList.remove('grab');});
+hTrack.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();}},true);
+hTrack.addEventListener('wheel',e=>{hTrack.scrollLeft+=e.deltaY;e.preventDefault();},{passive:false});
+document.getElementById('navPrev').addEventListener('click',()=>glideTo(hCur-1));
+document.getElementById('navNext').addEventListener('click',()=>glideTo(hCur+1));
+
+/* HOME renderer */
+const hCanvas=document.getElementById('hthree');
+const hRenderer=new THREE.WebGLRenderer({canvas:hCanvas,antialias:true,alpha:true});
+hRenderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+hRenderer.setSize(1440,900);
+hRenderer.setClearColor(0x000000,0);
+window.__hRenderer=hRenderer;
+hRenderer.shadowMap.enabled=true;hRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+hRenderer.toneMapping=THREE.ACESFilmicToneMapping;hRenderer.toneMappingExposure=1.05;
+const hScene=new THREE.Scene();
+window.__hScene=hScene;
+const hPmrem=new THREE.PMREMGenerator(hRenderer);
+hScene.environment=hPmrem.fromScene(new RoomEnvironment(),.04).texture;
+const hCamera=new THREE.PerspectiveCamera(38,1440/900,.05,50);
+window.__hCamera=hCamera;
+hCamera.position.set(0,.34,1.5);hCamera.lookAt(0,.08,0);
+hScene.add(new THREE.HemisphereLight(0xfff2df,0x5b4a38,.75));
+const key=new THREE.DirectionalLight(0xffe7c4,2.1);key.position.set(-.9,1.5,1.1);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.1;key.shadow.camera.far=5;key.shadow.radius=6;
+key.shadow.bias=-.0004;key.shadow.radius=6;hScene.add(key);
+const fill=new THREE.DirectionalLight(0xd8e0ff,.55);fill.position.set(.9,.6,.6);hScene.add(fill);
+const rim=new THREE.DirectionalLight(0xffffff,.7);rim.position.set(.2,1,-1.2);hScene.add(rim);
+const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=512;
+  const g=c.getContext('2d');const grad=g.createRadialGradient(256,256,20,256,256,250);
+  grad.addColorStop(0,'rgba(50,35,20,.34)');grad.addColorStop(.55,'rgba(50,35,20,.13)');
+  grad.addColorStop(1,'rgba(50,35,20,0)');g.fillStyle=grad;g.fillRect(0,0,512,512);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.75),
+    new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.position.y=.002;m.scale.set(1.5,1.5,1.5);return m;})();
+hScene.add(blob);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.ShadowMaterial({opacity:.18}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;hScene.add(ground);
+let hSpinner,hModel=null;
+const HSL2RGB=`vec3 hsl2rgb2(vec3 c){
+  vec3 rgb=clamp(abs(mod(c.x*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,-1.0,1.0);
+  return c.z+c.y*(rgb-.5)*(1.0-abs(2.0*c.z-1.0));}`;
+const HBASE={x:.02,y:.02,z:0};
+new GLTFLoader().load(modelSrc('turntable','assets/turntable.glb'),gltf=>{
+  const model=gltf.scene;model.scale.setScalar(1.12);model.position.set(HBASE.x,HBASE.y,HBASE.z);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+    const m=o.material;
+    if(m&&m.name==='leather'){leatherMat=m;
+      m.onBeforeCompile=sh=>{
+        sh.uniforms.uHue={value:homeHue};sh.uniforms.uMix={value:0};
+        sh.fragmentShader='uniform float uHue;\nuniform float uMix;\n'+sh.fragmentShader
+          .replace('void main',HSL2RGB+'\nvoid main')
+          .replace('#include <color_fragment>',`#include <color_fragment>
+            if(uMix>0.001){
+              float lum=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+              vec3 tc=hsl2rgb2(vec3(uHue,0.52,clamp(lum,0.04,0.92)));
+              diffuseColor.rgb=mix(diffuseColor.rgb,tc,uMix);}`);
+        m.userData.shader=sh;};
+    }}});
+  hSpinner=model.getObjectByName('record_spinner');
+  hModel=model;
+  hScene.add(model);
+  window.__hSpinner=hSpinner;window.__hModel=hModel;
+  setupHomeRefs();
+  document.getElementById('hLoading').classList.add('gone');
+  requestAnimationFrame(()=>centerAlbum(0,false));
+},undefined,err=>{document.getElementById('hLoading').textContent='唱 机 加 载 失 败';console.error(err);});
+/* tween system */
+const tweens=[];
+const easeIO=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeIn=t=>t*t*t;
+const easeIO5=t=>t<.5?16*t*t*t*t*t:1-Math.pow(-2*t+2,5)/2;
+function tween(obj,dur,to,ease=easeIO,onDone,onUpdate){
+  const from={};for(const k in to)from[k]=obj[k];
+  tweens.push({obj,from,to,dur,t:0,ease,onDone,onUpdate});
+}
+function stepTweens(dt){
+  for(let i=tweens.length-1;i>=0;i--){
+    const w=tweens[i];w.t+=dt;const p=Math.min(1,w.t/w.dur);const e=w.ease(p);
+    for(const k in w.to)w.obj[k]=w.from[k]+(w.to[k]-w.from[k])*e;
+    if(w.onUpdate)w.onUpdate(e);
+    if(p>=1){tweens.splice(i,1);if(w.onDone)w.onDone();}
+  }
+}
+window.__stepTweens=stepTweens;
+/* cubic-bezier position tween (Vector3-like) */
+function bezierTween(obj,dur,p0,p1,p2,p3,ease=easeIO,onDone){
+  const tmp={p:0};
+  tween(tmp,dur,{p:1},ease,onDone,()=>{
+    const t=tmp.p,u=1-t;
+    const a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;
+    obj.position.x=a*p0.x+b*p1.x+c*p2.x+d*p3.x;
+    obj.position.y=a*p0.y+b*p1.y+c*p2.y+d*p3.y;
+    obj.position.z=a*p0.z+b*p1.z+c*p2.z+d*p3.z;
+  });
+}
+/* scene directional slide on chapter switch */
+const BASE_SC=1.12;
+function slideScene(d,onDone){
+  if(!hModel){slideBusy=false;if(onDone)onDone();return;}
+  slideBusy=true;
+  // next(d=1): old machine exits LEFT, new machine enters from RIGHT (and vice-versa)
+  const exit=-1.5*d;
+  tween(hModel.position,.34,{x:exit},easeIn,()=>{
+    // off-screen: this is the new scene -> swap colour + record here while fully hidden
+    hModel.position.x=-exit;
+    hModel.rotation.y=-d*.5;
+    const c=CHAPTERS[hCur];
+    homeHue=c.hue;homeMix=1;
+    applyHomeVinyl(hCur);
+    tween(hModel.position,.46,{x:HBASE.x},easeOut);
+    tween(hModel.rotation,.46,{y:0},easeOut);
+    tween(hModel.scale,.46,{x:BASE_SC,y:BASE_SC,z:BASE_SC},easeOut,()=>{slideBusy=false;if(onDone)onDone();});
+  });
+  tween(hModel.scale,.34,{x:BASE_SC*.92,y:BASE_SC*.92,z:BASE_SC*.92},easeIn);
+}
+/* 360 drag rotation */
+let hDrag=false,hLastX=0,hLastY=0,hVelY=0;
+hCanvas.addEventListener('pointerdown',e=>{
+  if(!hModel)return;
+  hDrag=true;hLastX=e.clientX;hLastY=e.clientY;hVelY=0;
+  try{hCanvas.setPointerCapture(e.pointerId);}catch(_){}
+  hCanvas.style.cursor='grabbing';
+});
+hCanvas.addEventListener('pointermove',e=>{
+  if(!hDrag)return;
+  const am=activeModel();
+  const dx=e.clientX-hLastX,dy=e.clientY-hLastY;
+  am.rotation.y+=dx*.0085;hVelY=dx*.0085;
+  am.rotation.x=Math.max(-.55,Math.min(.55,am.rotation.x+dy*.006));
+  hLastX=e.clientX;hLastY=e.clientY;
+});
+function endHDrag(){hDrag=false;hCanvas.style.cursor='grab';}
+hCanvas.addEventListener('pointerup',endHDrag);
+hCanvas.addEventListener('pointercancel',endHDrag);
+hCanvas.style.cursor='grab';
+document.getElementById('rotateBtn').addEventListener('click',()=>{
+  if(!hModel)return;tween(activeModel().rotation,.55,{x:0,y:0},easeOut);
+});
+const icPlay=document.getElementById('icPlay'),icPause=document.getElementById('icPause');
+function setHomePlayUI(){
+  icPlay.style.display=hPlaying?'none':'block';icPause.style.display=hPlaying?'block':'none';
+  albumEls.forEach((el,i)=>el.classList.toggle('hplaying',hPlaying&&i===hCur));
+}
+document.getElementById('hpp').addEventListener('click',()=>{
+  // clicking play on home -> smooth transition into chapter page
+  openChapter(hCur);
+});
+
+/* ═══════════════════ CHAPTER logic ═══════════════════ */
+let cCur=0,cPlaying=false,ph=0,li=-1,lineEls=[],cum=[];
+const cTlist=document.getElementById('cTlist');
+const cRows=CHAPTERS.map((c,i)=>{
+  const d=document.createElement('div');d.className='trow';
+  d.innerHTML=`<span class="n geor">${String(i+1).padStart(2,'0')}</span>
+    <span class="cv"><img src="${coverSrc(i)}"></span>
+    <span class="nm">${c.name}<span class="tag">${c.tag}</span></span>
+    <span class="tr">▶</span><span class="dur geor">${fmtTime(CH_TOT[i]||0)}</span>`;
+  d.addEventListener('click',()=>selectChapter(i,true));
+  cTlist.appendChild(d);return d;
+});
+const lyrList=document.getElementById('lyrList');
+// line weight from real text length: Chinese chars + punctuation pauses. The
+// narrator allocates time in proportion to what is on each line, so this tracks
+// the actual speech far better than the originally guessed per-line durations.
+function lineWeight(t){
+  const han=(t.match(/[一-鿿]/g)||[]).length;
+  const comma=(t.match(/[，,]/g)||[]).length;
+  const period=(t.match(/[。！？]/g)||[]).length;
+  const other=(t.match(/[；：、…—]/g)||[]).length;
+  return han+comma*0.9+period*1.6+other*0.6;
+}
+function loadLyrics(ch){
+  const L=LYRICS[ch];lyrList.innerHTML='';lineEls=[];cum=[];
+  const ws=L?L.map(x=>lineWeight(x.t)):[];
+  const tot=ws.reduce((a,b)=>a+b,0)||1,real=CH_TOT[ch]||1;let acc=0;
+  if(L)lineEls=L.map((x,i)=>{acc+=ws[i];cum.push(acc/tot*real);
+    const d=document.createElement('div');d.className='lyr-line';
+    d.innerHTML=`<span class="ln geor">${i+1}</span><span>${x.t}</span>`;
+    lyrList.appendChild(d);return d;});
+  ph=0;li=0;
+}
+function scrollLyrics(){
+  if(!lineEls.length)return;
+  const box=document.querySelector('#chapter .lyr-box');
+  lineEls.forEach((el,i)=>{el.classList.toggle('cur',i===li);
+    el.classList.toggle('near',Math.abs(i-li)===1);});
+  const el=lineEls[li];if(!el)return;
+  const target=el.offsetTop+el.offsetHeight/2-box.clientHeight/2;
+  lyrList.style.transition='transform .7s cubic-bezier(.22,.61,.36,1)';
+  lyrList.style.transform=`translateY(${-target}px)`;
+}
+let recDisc;
+function playChapterAudio(i){
+  if(audioCh!==i){
+    cAudio.src=chapAudioSrc(i);audioCh=i;cAudio.currentTime=0;
+  }
+  cAudio.play().catch(()=>{});
+}
+function selectChapter(i,auto){
+  if(auto)cPlaying=true;
+  cCur=i;const c=CHAPTERS[i];
+  // right half of the chapter page matches the turntable scene background for this chapter
+  document.querySelector('#chapter .light').style.background=c.bg;
+  // keep the full-screen backdrop (letterbox) in sync so the colour never blunders
+  window.__bg=c.bg; if(window.updateBackdrop)window.updateBackdrop();
+  cRows.forEach((r,j)=>{r.classList.toggle('cur',j===i);
+    r.classList.toggle('cplaying',j===i&&cPlaying);});
+  cRows[i].scrollIntoView({block:'nearest',behavior:'smooth'});
+  document.getElementById('pAv').src=coverSrc(i);
+  document.getElementById('rhCv').src=coverSrc(i);
+  document.getElementById('rhEra').textContent='第 '+(i+1)+' 章 · '+(c.year==='PROLOGUE'?'前言':c.year);
+  document.getElementById('rhAlbum').textContent=c.title;
+  document.getElementById('cTt').textContent=fmtTime(CH_TOT[i]||0);
+  loadLyrics(i);
+  if(recDisc)new THREE.TextureLoader().load(vinylSrc(i),t=>{
+    t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+    recDisc.material.map=t;recDisc.material.needsUpdate=true;});
+  if(auto)playChapterAudio(i);
+  // if the chapter page is already on screen, this is a real chapter switch → music bed changes too
+  if(document.getElementById('chapter').classList.contains('show'))switchMusic('m'+i,CH_VOL);
+  scrollLyrics();drawWave(0);
+  setChapterPlayUI();
+}
+function setChapterPlayUI(){
+  document.querySelector('#cBottombar .pp .ipa').style.display=cPlaying?'none':'block';
+  document.querySelector('#cBottombar .pp .ipau').style.display=cPlaying?'block':'none';
+  cRows.forEach((r,j)=>r.classList.toggle('cplaying',j===cCur&&cPlaying));
+}
+function toggleChapter(){
+  cPlaying=!cPlaying;setChapterPlayUI();
+  if(cPlaying){playChapterAudio(cCur);scrollLyrics();}
+  else cAudio.pause();
+}
+function stopChapter(){
+  cPlaying=false;setChapterPlayUI();
+  cAudio.pause();cAudio.currentTime=0;
+  setPlayhead(0);
+}
+document.getElementById('cPp').addEventListener('click',toggleChapter);
+document.getElementById('cStop').addEventListener('click',stopChapter);
+document.getElementById('cOn').addEventListener('click',toggleChapter);
+document.getElementById('cBack').addEventListener('click',goHome);
+function setPlayhead(t){
+  ph=t;if(!cum.length)return;
+  let n=0;while(n<cum.length-1&&t>=cum[n])n++;
+  if(n!==li){li=n;scrollLyrics();}
+  const f=Math.min(1,ph/(CH_TOT[cCur]||1));drawWave(f);
+  document.getElementById('cCt').textContent=fmtTime(ph);
+}
+const cWave=document.getElementById('cWave');
+function drawWave(f){
+  const N=90;let s='';const seed=cCur*7+1;
+  let h=[];for(let i=0;i<N;i++){const x=Math.sin((i+seed)*12.9898)*43758.5453;
+    const r=x-Math.floor(x);const env=.5+.5*Math.sin(i*.35+cCur);
+    h[i]=10+Math.round(r*r*30*env+6);}
+  const bw=600/N;
+  for(let i=0;i<N;i++){const x=i*bw+bw*.22,wd=bw*.56,hh=h[i],y=24-hh/2;
+    s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${wd.toFixed(1)}" height="${hh}" rx="${(wd/2).toFixed(1)}" fill="${i/N<=f?'#E0362B':'#6b635a'}"/>`;}
+  cWave.innerHTML=s;
+}
+cWave.addEventListener('click',e=>{const r=cWave.getBoundingClientRect();
+  const f=(e.clientX-r.left)/r.width;const t=f*(CH_TOT[cCur]||0);
+  if(audioCh===cCur&&cAudio.readyState>=2){cAudio.currentTime=t;}
+  setPlayhead(t);});
+
+/* CHAPTER renderer */
+const cCanvas=document.getElementById('cstage');
+const CW=660,CH=674;
+const cRenderer=new THREE.WebGLRenderer({canvas:cCanvas,alpha:true,antialias:true});
+window.__cRenderer=cRenderer;
+cRenderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+cRenderer.setSize(CW,CH,false);
+cRenderer.setClearColor(0x000000,0);
+cRenderer.toneMapping=THREE.ACESFilmicToneMapping;cRenderer.toneMappingExposure=1.05;
+const cScene=new THREE.Scene();
+const cPmrem=new THREE.PMREMGenerator(cRenderer);
+cScene.environment=cPmrem.fromScene(new RoomEnvironment(),.04).texture;
+cScene.add(new THREE.HemisphereLight(0xffffff,0x333333,.4));
+const cdir=new THREE.DirectionalLight(0xffffff,.7);cdir.position.set(2,4,3);cScene.add(cdir);
+const cCamera=new THREE.OrthographicCamera(-1,1,1,-1,.1,100);
+window.__cScene=cScene;window.__cCamera=cCamera;
+new GLTFLoader().load(modelSrc('toca','assets/toca_record.glb'),async g=>{
+  const root=g.scene;
+  const recTex=await new Promise(res=>{new THREE.TextureLoader().load(vinylSrc(0),t=>{
+    t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;res(t);});});
+  root.traverse(o=>{if(o.isMesh&&(o.name==='mesh_id405'||o.name==='mesh_id409'))o.visible=false;});
+  cScene.add(root);
+  const shC=document.createElement('canvas');shC.width=shC.height=512;
+  const shx=shC.getContext('2d');shx.filter='blur(22px)';shx.fillStyle='rgba(45,30,16,0.55)';
+  shx.beginPath();shx.arc(256+22,256+26,196,0,Math.PI*2);shx.fill();shx.filter='none';
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.34,128),
+    new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shC),transparent:true,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.set(-.09,.0905,.375);cScene.add(shadow);
+  const platter=new THREE.Mesh(new THREE.CircleGeometry(.272,128),
+    new THREE.MeshStandardMaterial({color:0x050506,roughness:.85,metalness:0,envMapIntensity:.05,
+      transparent:true,opacity:1}));
+  platter.rotation.x=-Math.PI/2;platter.position.set(-.09,.092,.375);cScene.add(platter);
+  const recGroup=new THREE.Group();recGroup.position.set(-.09,.0945,.375);
+  recDisc=new THREE.Mesh(new THREE.CircleGeometry(.262,160),
+    new THREE.MeshPhysicalMaterial({map:recTex,color:0xffffff,roughness:.5,metalness:0,
+      clearcoat:.3,clearcoatRoughness:.5,envMapIntensity:.15}));
+  recDisc.rotation.x=-Math.PI/2;recGroup.add(recDisc);cScene.add(recGroup);
+  window.__recGroup=recGroup;
+  const armNames=['mesh_id66_instance_0','mesh_id66_instance_1','mesh_id72','mesh_id74','mesh_id96','mesh_id117','mesh_id118'];
+  const armMeshes=[];root.traverse(o=>{if(o.isMesh&&armNames.indexOf(o.name)>=0)armMeshes.push(o);});
+  const armRig=new THREE.Group();armRig.position.set(.229,.1,.258);
+  armMeshes.forEach(m=>armRig.attach(m));cScene.add(armRig);
+  armRig.position.set(.008,.1,-.041);armRig.rotation.y=.20;
+  window.__armRig=armRig;window.__cRoot=root;window.__cStage={shadow,platter,recGroup,recDisc,armRig};
+  const recCenter=new THREE.Vector3(-.09,.1,.375);
+  const aspect=CW/CH,hh=.3635,hw=hh*aspect,lookZ=.3513;
+  cCamera.left=-hw;cCamera.right=hw;cCamera.top=hh;cCamera.bottom=-hh;cCamera.updateProjectionMatrix();
+  cCamera.position.set(recCenter.x,recCenter.y+1.4,lookZ);
+  cCamera.up.set(0,0,-1);cCamera.lookAt(recCenter.x,recCenter.y,lookZ);
+  // Pre-compile every chapter shader now (the chapter view is still opacity 0, so this is
+  // invisible). Without it the first real chapter entry blocks on a long shader-compile
+  // frame, which left the fly-in title glyphs visibly scattered.
+  for(let _pi=0;_pi<4;_pi++)cRenderer.render(cScene,cCamera);
+  loadLyrics(0);selectChapter(0);setChapterPlayUI();
+  const clock=new THREE.Clock();let spinVel=0;
+  const target=33.33/60*Math.PI*2;
+  (function ctick(){
+    requestAnimationFrame(ctick);
+    if(window.__freeze)return;
+    const dt=Math.min(clock.getDelta(),.25);
+    const tv=cPlaying?target:0;
+    spinVel+=(tv-spinVel)*Math.min(1,dt*(cPlaying?2.4:1.2));
+    if(Math.abs(spinVel)<.0006&&!cPlaying)spinVel=0;
+    recGroup.rotation.y+=spinVel*dt;
+    if(cPlaying&&cAudio.readyState>=2&&isFinite(cAudio.duration)){
+      setPlayhead(cAudio.currentTime);
+    }
+    const chEl=document.getElementById('chapter');
+    if(transitionBusy||chEl.classList.contains('show'))cRenderer.render(cScene,cCamera);
+  })();
+});
+
+/* ═══════════════════ TRANSITION ORCHESTRATION ═══════════════════ */
+const frameEl=document.getElementById('frame');
+const fxTitle=document.getElementById('fxTitle');
+function offsetRect(el){
+  let x=0,y=0,n=el;
+  while(n&&n!==frameEl){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent;}
+  return {x,y,w:el.offsetWidth,h:el.offsetHeight};
+}
+
+/* home disc texture refs */
+let hDiscMesh=null,hDiscMat=null;
+function setupHomeRefs(){
+  // The main visible record is vinyl_low (r .13, sits on top); vinyl_disk_low (r .102) is a
+  // slightly smaller disc just under it. Both share the 'vinyl' material. The model's cylinder
+  // UVs un-wrap each cap into a small off-centre circle, smearing the centre label over the disc —
+  // replace both caps with clean planar discs (full 0..1 UVs) so the cover stays in the centre
+  // label and the black grooves fill the rest.
+  const RADIUS={vinyl_low:0.13, vinyl_disk_low:0.102};
+  const LIFT={vinyl_low:0.0008, vinyl_disk_low:0.002};
+  hSpinner.traverse(o=>{
+    if(!RADIUS[o.name])return;
+    if(o.name==='vinyl_low'){hDiscMesh=o;hDiscMat=o.material;}
+    const g=new THREE.CircleGeometry(RADIUS[o.name],192);
+    g.rotateX(-Math.PI/2);g.translate(0,LIFT[o.name],0);
+    o.geometry.dispose();o.geometry=g;
+  });
+  if(hDiscMat)hDiscMat.side=THREE.FrontSide;
+  applyHomeVinyl(hCur);
+  // preload every vinyl texture so the pre-laid strip shows each record correctly
+  for(let i=0;i<CHAPTERS.length;i++)getVinylTex(i);
+  // lay out all nine players once (loading screen is still up, so no pop)
+  buildStrip();
+}
+const vinylTex={};
+function getVinylTex(i){
+  if(vinylTex[i])return Promise.resolve(vinylTex[i]);
+  return new Promise(res=>{
+    new THREE.TextureLoader().load(vinylSrc(i),t=>{
+      t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+      vinylTex[i]=t;res(t);
+    });
+  });
+}
+function applyHomeVinyl(i){
+  if(!hDiscMat)return;
+  getVinylTex(i).then(t=>{
+    const m=hDiscMat;
+    m.map=t;
+    // the GLB material carries baked normal/roughness/metalness maps of the metal deck;
+    // strip them so the record is a clean glossy vinyl (the image already has grooves)
+    m.normalMap=null;m.roughnessMap=null;m.metalnessMap=null;m.aoMap=null;m.bumpMap=null;
+    m.onBeforeCompile=()=>{};
+    m.metalness=0;m.roughness=.72;m.envMapIntensity=.18;
+    m.needsUpdate=true;
+  });
+}
+/* fixed-hue leather shader for a cloned machine */
+function setupLeatherMat(m,hue,mix){
+  m.onBeforeCompile=sh=>{
+    sh.uniforms.uHue={value:hue};sh.uniforms.uMix={value:mix};
+    sh.fragmentShader='uniform float uHue;\nuniform float uMix;\n'+sh.fragmentShader
+      .replace('void main',HSL2RGB+'\nvoid main')
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        if(uMix>0.001){
+          float lum=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+          vec3 tc=hsl2rgb2(vec3(uHue,0.52,clamp(lum,0.04,0.92)));
+          diffuseColor.rgb=mix(diffuseColor.rgb,tc,uMix);}`);
+    m.userData.shader=sh;};
+  m.needsUpdate=true;
+}
+/* per-chapter material pool: build ONCE and reuse for every sweep clone, so switching
+   records never recompiles hundreds of shaders (the freeze bug). Geometry/materials are
+   shared; only the leather case and vinyl disc get one fixed-colour material per chapter. */
+let sweepMatsReady=false;
+const sweepLeather={},sweepVinyl={};
+function ensureSweepMats(){
+  if(sweepMatsReady||!leatherMat||!hDiscMat)return;
+  sweepMatsReady=true;
+  CHAPTERS.forEach((c,i)=>{
+    const lm=leatherMat.clone();
+    setupLeatherMat(lm,c.hue,1);
+    sweepLeather[i]=lm;
+    const vm=hDiscMat.clone();
+    vm.normalMap=null;vm.roughnessMap=null;vm.metalnessMap=null;vm.aoMap=null;vm.bumpMap=null;
+    vm.onBeforeCompile=()=>{};
+    vm.metalness=0;vm.roughness=.72;vm.envMapIntensity=.18;vm.side=THREE.FrontSide;
+    vm.needsUpdate=true;
+    sweepVinyl[i]=vm;
+    getVinylTex(i).then(t=>{vm.map=t;vm.needsUpdate=true;});
+  });
+}
+function pickSweepMat(mat,meshName,ci){
+  if(mat===leatherMat||mat.name==='leather')return sweepLeather[ci];
+  if(mat===hDiscMat||mat.name==='vinyl'||meshName==='vinyl_low'||meshName==='vinyl_disk_low')return sweepVinyl[ci];
+  return mat; // share the original material (no clone, no recompile)
+}
+/* build a clone of the home player for one chapter; shares all geometry/materials except
+   the cached leather + vinyl for that chapter */
+function makeMachineClone(chapterIndex,localX){
+  ensureSweepMats();
+  const cl=hModel.clone(true);
+  cl.position.set(localX,HBASE.y,0);
+  cl.scale.setScalar(BASE_SC);
+  cl.rotation.y=0;
+  cl.visible=true;
+  cl.traverse(o=>{
+    if(!o.isMesh||!o.material)return;
+    o.castShadow=true;o.receiveShadow=true;
+    const ci=chapterIndex;
+    if(Array.isArray(o.material)){
+      o.material=o.material.map(mm=>pickSweepMat(mm,o.name,ci));
+    }else{
+      o.material=pickSweepMat(o.material,o.name,ci);
+    }
+  });
+  return cl;
+}
+/* far-record: ONE continuous cubic-bezier slide that flies past every intermediate machine */
+const SWEEP_SPACING=0.82;
+function fastSweep(target,d,n){
+  slideBusy=true;
+  const seq=[];
+  for(let k=0;k<=n;k++)seq.push((hCur+d*k+9)%9);
+  const group=new THREE.Group();
+  seq.forEach((ch,k)=>{
+    const cl=makeMachineClone(ch,d*k*SWEEP_SPACING);
+    group.add(cl);
+  });
+  group.position.set(0,0,0);
+  hModel.visible=false;
+  hScene.add(group);
+  window.__sweepGroup=group;
+  const easeIO5=t=>t<.5?16*t*t*t*t*t:1-Math.pow(-2*t+2,5)/2;
+  const proxy={p:0};
+  let lastCenter=-1;
+  const syncCenter=e=>{
+    const ci=Math.round(e*n);
+    if(ci===lastCenter)return;
+    lastCenter=ci;
+    const ch=seq[ci];
+    if(ch===hCur)return;
+    hCur=ch;
+    const c=CHAPTERS[ch];
+    albumEls.forEach((el,j)=>el.classList.toggle('cur',j===ch));
+    document.getElementById('pTitle').textContent=c.title;
+    document.getElementById('pSub').textContent=c.era+' · '+SITE.subtitle;
+    document.getElementById('pThumb').src=coverSrc(ch);
+    document.getElementById('home').style.backgroundColor='transparent';
+    window.__bg=c.bg; if(window.updateBackdrop)window.updateBackdrop();
+  };
+  syncCenter(0);
+  const dur=0.34+0.15*n;
+  tween(proxy,dur,{p:1},easeIO5,()=>{
+    // land on the real machine, now coloured for the target chapter.
+    // clones share pooled geometry/materials: just remove the group, dispose nothing.
+    hScene.remove(group);
+    window.__sweepGroup=null;
+    const c=CHAPTERS[target];
+    hCur=target;
+    homeHue=c.hue;homeMix=1;
+    applyHomeVinyl(target);
+    hModel.position.set(HBASE.x,HBASE.y,HBASE.z);
+    hModel.rotation.y=0;hVelY=0;
+    hModel.scale.setScalar(BASE_SC);
+    hModel.visible=true;
+    albumEls.forEach((el,j)=>el.classList.toggle('cur',j===target));
+    document.getElementById('pTitle').textContent=c.title;
+    document.getElementById('pSub').textContent=c.era+' · '+SITE.subtitle;
+    document.getElementById('pThumb').src=coverSrc(target);
+    document.getElementById('home').style.backgroundColor='transparent';
+    window.__bg=c.bg; if(window.updateBackdrop)window.updateBackdrop();
+    centerAlbum(target);
+    slideBusy=false;
+  },e=>{
+    group.position.x=-d*e*n*SWEEP_SPACING;
+    syncCenter(e);
+  });
+}
+
+/* ---- title: scatter home title (inline SVG glyph groups) ---- */
+function titleScatter(){
+  const src=document.getElementById('hTitle');
+  const svg=document.getElementById('hTitleSvg');
+  if(!svg)return;
+  // keep the SVG VISIBLE so the disassemble animation plays (the glyphs fade out individually)
+  const u=src.getBoundingClientRect().width/560;
+  const tcs=Array.from(svg.querySelectorAll('.tc'));
+  tcs.forEach((g,i)=>{
+    const ang=(i/tcs.length)*Math.PI*2 + Math.random()*.6;
+    const dist=(300+Math.random()*280)/u;
+    const tx=Math.cos(ang)*dist;
+    const ty=(Math.sin(ang)*dist - 140/u);
+    const rot=(Math.random()*2-1)*150;
+    const p={x:0,y:0,r:0,o:1,s:1};
+    const apply=()=>{g.setAttribute('transform',
+      `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.r.toFixed(1)} 280 470) scale(${p.s.toFixed(3)})`);
+      g.style.opacity=p.o;};
+    tween(p,.6,{x:tx,y:ty,r:rot,o:0,s:.55},easeIn,null,apply);
+  });
+  const eng=svg.querySelector('.tc-eng');
+  if(eng){const pe={o:1,y:0};tween(pe,.45,{o:0,y:40/u},easeIn,null,
+    ()=>{eng.setAttribute('transform',`translate(0 ${pe.y.toFixed(1)})`);eng.style.opacity=pe.o;});}
+}
+/* ---- title: assemble into chapter rhead ---- */
+function titleAssemble(i){
+  const c=CHAPTERS[i];
+  const dest=document.getElementById('rhAlbum');
+  dest.style.visibility='hidden';
+  const r=offsetRect(dest);
+  const chars=Array.from(c.title);
+  let html='';
+  chars.forEach((ch,ci)=>{html+=`<span class="ch" data-i="${ci}">${ch}</span>`;});
+  fxTitle.innerHTML=html;
+  fxTitle.style.left=r.x+'px';
+  fxTitle.style.top=(r.y-1)+'px';
+  fxTitle.style.opacity='1';
+  const spans=Array.from(fxTitle.querySelectorAll('.ch'));
+  spans.forEach((sp,ci)=>{
+    sp.style.fontSize='24px';sp.style.fontWeight='700';sp.style.lineHeight='1.2';
+    sp.style.color='#2A2118';
+    const ang=(ci/spans.length)*Math.PI*2 + Math.random();
+    const dist=360+Math.random()*240;
+    const tx0=Math.cos(ang)*dist, ty0=Math.sin(ang)*dist - 120;
+    const rot0=(Math.random()*2-1)*150;
+    const p={x:tx0,y:ty0,r:rot0,o:0};
+    const apply=()=>{sp.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.r}deg)`;
+      sp.style.opacity=p.o;};
+    apply();
+    setTimeout(()=>{
+      tween(p,.62,{x:0,y:0,r:0,o:1},easeOut,()=>{if(ci===spans.length-1)finishTitleMorph();},apply);
+    },ci*45);
+  });
+}
+function finishTitleMorph(){
+  document.getElementById('rhAlbum').style.visibility='visible';
+  fxTitle.style.transition='opacity .25s';fxTitle.style.opacity='0';
+}
+/* ---- title: idle random-blur breathing on different strokes (#3) ---- */
+function titleBlurAnim(){
+  const svg=document.getElementById('hTitleSvg');
+  if(!svg||svg.__blurDone)return;svg.__blurDone=true;
+  const NS='http://www.w3.org/2000/svg';
+  const rnd=(a,b)=>(a+Math.random()*(b-a));
+  // each glyph's blur filter (bl0..bl5) breathes at a different random rate
+  for(let i=0;i<6;i++){
+    const fe=svg.querySelector('#bl'+i+' feGaussianBlur');
+    if(!fe)continue;
+    const base=parseFloat(fe.getAttribute('stdDeviation'))||12;
+    const dur=rnd(3.2,6.4).toFixed(2), begin=(-rnd(0,4)).toFixed(2);
+    const lo=(base*.42).toFixed(1), mid=(base*1.25).toFixed(1), hi=(base*1.7).toFixed(1);
+    const a=document.createElementNS(NS,'animate');
+    a.setAttribute('attributeName','stdDeviation');
+    a.setAttribute('values',`${base};${mid};${lo};${hi};${base}`);
+    a.setAttribute('keyTimes','0;0.28;0.55;0.78;1');
+    a.setAttribute('dur',dur+'s');a.setAttribute('begin',begin+'s');
+    a.setAttribute('repeatCount','indefinite');
+    fe.appendChild(a);
+  }
+  // the blurred strokes themselves fade in/out of focus, random per glyph
+  svg.querySelectorAll('.tc').forEach((g,i)=>{
+    g.querySelectorAll('path[filter]').forEach((p,j)=>{
+      const dur=rnd(2.6,5.2).toFixed(2), begin=(-rnd(0,3.5)).toFixed(2);
+      const a=document.createElementNS(NS,'animate');
+      a.setAttribute('attributeName','opacity');
+      a.setAttribute('values','.82;.38;.9;.55;.82');
+      a.setAttribute('keyTimes','0;0.3;0.55;0.8;1');
+      a.setAttribute('dur',dur+'s');a.setAttribute('begin',(begin-j*.25).toFixed(2)+'s');
+      a.setAttribute('repeatCount','indefinite');
+      p.appendChild(a);
+    });
+  });
+}
+titleBlurAnim();
+
+/* ---- home 3D: record lifts, body shrinks/fades ---- */
+let transitionBusy=false, fadedBodyMats=[];
+/* home is normally driven by the hidden strip; before the chapter transition we hand the
+   current slot to the real hModel (same colour/pose, one frame) so the existing record-lift
+   animation runs on the visible machine. */
+function swapActiveToModel(){
+  if(!homeStrip||!stripM[hCur])return;
+  const am=stripM[hCur],c=CHAPTERS[hCur];
+  homeHue=c.hue;homeMix=1;applyHomeVinyl(hCur);
+  hModel.position.set(HBASE.x,HBASE.y,HBASE.z);
+  hModel.scale.setScalar(BASE_SC);
+  hModel.rotation.copy(am.rotation);
+  hModel.visible=true;
+  homeStrip.visible=false;
+}
+function homeExit3D(){
+  if(!hModel||!hSpinner)return;
+  hScene.attach(hSpinner);
+  const mats=new Set();
+  hModel.traverse(o=>{if(o.isMesh)
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m));});
+  fadedBodyMats=Array.from(mats);
+  mats.forEach(m=>{
+    m.transparent=true;
+    const p={v:m.opacity};
+    tween(p,.45,{v:0},easeIn,()=>{hModel.visible=false;},()=>{m.opacity=p.v;});
+  });
+  tween(hModel.scale,.45,{x:BASE_SC*.55,y:BASE_SC*.55,z:BASE_SC*.55},easeIn);
+  const sp=hSpinner;const start=sp.position.clone();
+  const c0=new THREE.Vector3(0,0.34,1.5);
+  const L0=new THREE.Vector3(0,0.09,0);
+  /* final pose that exactly matches the chapter record (same center & radius on screen) */
+  const sE=new THREE.Vector3(0,0.40,0.12);
+  const ray=new THREE.Vector3(0.0203,0.6994,0.0488);   // disc->camera at the final pose
+  const kM=1.52;                                     // pull-back factor at the face-on pose
+  const cE=sE.clone().add(ray);
+  const cM=sE.clone().add(ray.clone().multiplyScalar(kM));
+  const LE=new THREE.Vector3(cE.x,0.40,cE.z);
+  // phase AB camera follows a spherical arc: distance (d) and elevation (th) are
+  // interpolated so the camera-to-record distance decreases monotonically (no
+  // mid-arc "fly close then pull back"). Endpoints: front (o0) and face-on (o1).
+  const o0v={x:c0.x-L0.x,y:c0.y-L0.y,z:c0.z-L0.z};
+  const o1v={x:cM.x-sE.x,y:cM.y-sE.y,z:cM.z-sE.z};
+  const d0=Math.hypot(o0v.x,o0v.y,o0v.z), d1=Math.hypot(o1v.x,o1v.y,o1v.z);
+  const h0=Math.hypot(o0v.x,o0v.z), h1=Math.hypot(o1v.x,o1v.z);
+  const th0=Math.atan2(o0v.y,h0), th1=Math.atan2(o1v.y,h1);
+  const ux0=o0v.x/h0,uz0=o0v.z/h0, ux1=o1v.x/h1,uz1=o1v.z/h1;
+  const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3();
+  // ---- phase AB (0 - 1.40s): record rises AND flips together, slowly, to face-on ----
+  const pab={p:0};
+  tween(pab,1.40,{p:1},easeIO,()=>{
+    window.__phase2='ran';
+    // ---- phase C (1.40 - 1.80s): face-on dolly-IN, cubic-bezier accelerates to the chapter position & size ----
+    const pc={p:0};
+    tween(pc,.40,{p:1},easeIn,null,()=>{
+      const k=kM+(1-kM)*easeIn(pc.p);
+      _v3.copy(ray).multiplyScalar(k).add(sE);
+      hCamera.position.copy(_v3);
+      hCamera.up.set(0,0,-1);
+      hCamera.lookAt(_v3.x,0.40,_v3.z);
+      sp.scale.setScalar(1);
+    });
+  },()=>{
+    const s=easeIO(pab.p);
+    // record rises monotonically to the face-on pose
+    sp.position.set(
+      start.x+(sE.x-start.x)*s,start.y+(sE.y-start.y)*s,start.z+(sE.z-start.z)*s);
+    sp.scale.setScalar(1);
+    // camera spherical arc, always looking at the record; up rolls smoothly from y to -z
+    const d=d0+(d1-d0)*s, th=th0+(th1-th0)*s, hh=d*Math.cos(th), vy=d*Math.sin(th);
+    let ux=ux0+(ux1-ux0)*s, uz=uz0+(uz1-uz0)*s;
+    const ul=Math.hypot(ux,uz);ux/=ul;uz/=ul;
+    hCamera.position.set(sp.position.x+hh*ux, sp.position.y+vy, sp.position.z+hh*uz);
+    hCamera.up.set(0,1-s,-s).normalize();
+    // lookAt stays on the disc while rising, then rolls to straight-down at the end
+    _v1.copy(sp.position);
+    _v2.set(hCamera.position.x,sp.position.y,hCamera.position.z);
+    _v1.lerp(_v2,s);
+    hCamera.lookAt(_v1);
+  });
+}
+
+/* ---- home bottom records exit ---- */
+function recordsExit(){
+  const albums=Array.from(document.querySelectorAll('#home .album'));
+  albums.forEach((a,i)=>{
+    setTimeout(()=>{
+      const p={x:0,y:0,r:0,sc:1,o:1};
+      const ty=460+Math.random()*160, tx=(i-hCur)*50;
+      const apply=()=>{a.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.sc})`;
+        a.style.opacity=p.o;};
+      tween(p,.6,{x:tx,y:ty,r:(i-hCur)*12,sc:.5,o:0},easeIn,null,apply);
+    },Math.abs(i-hCur)*35);
+  });
+  const head=document.querySelector('#home .shelf-head');
+  const h={v:1};tween(h,.4,{v:0},easeIn,null,()=>head.style.opacity=h.v);
+}
+
+/* ---- home side/player controls fade ---- */
+function homeControlsExit(){
+  const map=[['#home .rotate',30,0,''],['#home .fs',0,-20,''],
+    ['#home .player',0,40,'translateX(-50%) '],['#home .eyebrow',0,-12,''],['#home .nav',0,30,'']];
+  map.forEach(([sel,dx,dy,base])=>{
+    const el=document.querySelector(sel);if(!el)return;
+    const pr={x:0,y:0,o:1};
+    const apply=()=>{el.style.transform=base+`translate(${pr.x}px,${pr.y}px)`;el.style.opacity=pr.o;};
+    tween(pr,.5,{x:dx,y:dy,o:0},easeIn,null,apply);
+  });
+}
+
+/* ---- chapter 3D: record settle, tonearm swoop ---- */
+function prepareChapterStage(){
+  const st=window.__cStage;
+  if(!st)return;
+  // sit the chapter record at the exact matched pose, but hide platter/shadow/arm so the
+  // first visible frame at the hard cut is only the vinyl disc (identical to the home record)
+  st.recGroup.scale.set(1,1,1);
+  st.recGroup.position.set(-.09,.0945,.375);
+  st.shadow.material.opacity=0;st.platter.material.opacity=0;
+  st.armRig.position.set(.55,1.0,-.15);st.armRig.rotation.y=.9;
+}
+function chapterEnter3D(i){
+  const st=window.__cStage;
+  if(!st)return;
+  // home record lands exactly on the chapter record via a hard match cut; keep scale 1:1
+  // (no pop), then ease the platter/shadow in and bring the tonearm down
+  const sh={v:0};tween(sh,.9,{v:1},easeOut,null,
+    ()=>{st.shadow.material.opacity=sh.v;st.platter.material.opacity=sh.v;});
+  const arm=st.armRig;
+  const endPos=new THREE.Vector3(.008,.1,-.041);
+  const startPos=new THREE.Vector3(.55,1.0,-.15);
+  const c1=new THREE.Vector3(.5,.72,-.08);
+  const c2=new THREE.Vector3(.22,.34,-.03);
+  arm.position.copy(startPos);arm.rotation.y=.9;
+  bezierTween(arm,.62,startPos,c1,c2,endPos,easeIn,()=>{
+    tween(arm.rotation,.3,{y:.20},easeOut);
+  });
+}
+
+/* ═══════════════════ VIEW SWITCHING ═══════════════════ */
+function mk(s){if(window.__t0)window.__marks.push(Math.round(performance.now()-window.__t0)+' '+s);}
+function openChapter(i){
+  if(transitionBusy)return;
+  transitionBusy=true;
+  selectChapter(i);
+  prepareChapterStage();
+  titleScatter();
+  recordsExit();
+  homeControlsExit();
+  swapActiveToModel();
+  homeExit3D();
+  // the whole handoff is driven by the rAF timeline so it stays in sync on slow frames.
+  // home 3D: record rises AND flips together (1.40s) then bezier-accelerates to the
+  // matched pose (.40s) = 1.80s; at the end we do a hard match cut (no dissolve), so the
+  // home record genuinely becomes the chapter record.
+  const master={v:0};
+  tween(master,1.80,{v:1},easeOut,()=>{
+    mk('show');
+    cPlaying=true;setChapterPlayUI();
+    playChapterAudio(i);
+    switchMusic('m'+i,CH_VOL);
+    cRenderer.render(cScene,cCamera);          // pre-render the matched chapter frame
+    const chEl=document.getElementById('chapter'),hEl=document.getElementById('home');
+    chEl.style.transition='none';              // instant cut, no opacity fade
+    chEl.classList.add('show');
+    hEl.classList.add('hide');
+    document.getElementById('cBottombar').classList.add('show');
+    window.__inChapter=true; window.__bg=CHAPTERS[i].bg;
+    document.getElementById('film').classList.add('chapter');
+    if(window.updateBackdrop)window.updateBackdrop();
+    void chEl.offsetWidth;                     // force the instant swap to apply
+    chEl.style.transition='';                  // restore .view transition for later
+    chapterEnter3D(i);
+    titleAssemble(i);
+  },()=>{window.__p=master.v;});
+  window.__p=0;
+  const tl={v:0};
+  tween(tl,3.0,{v:1},easeOut,()=>{transitionBusy=false;mk('done');},()=>{window.__tl=tl.v;});
+  window.__tl=0;
+}
+function goHome(){
+  stopChapter();
+  switchMusic('home',HOME_VOL);
+  document.getElementById('chapter').classList.remove('show');
+  document.getElementById('cBottombar').classList.remove('show');
+  document.getElementById('home').classList.remove('hide');
+  window.__inChapter=false; window.__bg=CHAPTERS[hCur].bg;
+  document.getElementById('film').classList.remove('chapter');
+  if(window.updateBackdrop)window.updateBackdrop();
+  resetHomeAfterTransition();
+}
+function resetHomeAfterTransition(){
+  // restore title
+  document.getElementById('hTitle').style.visibility='visible';
+  const hts=document.getElementById('hTitleSvg');
+  if(hts){hts.querySelectorAll('.tc').forEach(g=>{g.removeAttribute('transform');g.style.opacity='';});
+    const he=hts.querySelector('.tc-eng');if(he){he.removeAttribute('transform');he.style.opacity='';}}
+  document.querySelectorAll('#home .album').forEach(a=>{a.style.transform='';a.style.opacity='';});
+  document.querySelector('#home .shelf-head').style.opacity='';
+  // restore controls
+  const map=['#home .rotate','#home .fs','#home .player','#home .eyebrow','#home .nav'];
+  map.forEach(sel=>{const el=document.querySelector(sel);if(el){el.style.transform='';el.style.opacity='';}});
+  // restore model (hModel is the template; the strip owns the visible home view)
+  hModel.visible=true;
+  hModel.position.set(HBASE.x,HBASE.y,HBASE.z);
+  hModel.rotation.set(0,0,0);
+  hModel.scale.set(BASE_SC,BASE_SC,BASE_SC);
+  fadedBodyMats.forEach(m=>{m.opacity=1;m.transparent=false;});
+  fadedBodyMats=[];
+  // reattach spinner and reset its transform
+  hModel.attach(hSpinner);
+  hSpinner.position.set(-.049,.0839,.0687);
+  hSpinner.scale.set(1,1,1);hSpinner.rotation.set(0,0,0);
+  // hand the home view back to the pre-laid strip
+  if(homeStrip){
+    homeStrip.visible=true;
+    homeStrip.position.x=-hCur*STRIP_SPACING;
+    const am=stripM[hCur];
+    if(am){am.visible=true;am.rotation.set(0,0,0);
+      hActiveSpinner=am.getObjectByName('record_spinner');}
+    hModel.visible=false;
+  }
+  // reset camera
+  hCamera.up.set(0,1,0);
+  hCamera.position.set(0,.34,1.5);hCamera.lookAt(0,.08,0);
+  fxTitle.innerHTML='';fxTitle.style.opacity='0';
+}
+
+/* ═══════════════════ postcard flipbook ═══════════════════ */
+const cardEl=document.getElementById('card'),pcCover=document.getElementById('pcCover'),
+  pcBook=document.getElementById('pcBook'),pcPage=document.getElementById('pcPage'),
+  pcFlip=document.getElementById('pcFlip'),pcPrev=document.getElementById('pcPrev'),
+  pcNext=document.getElementById('pcNext'),pcPager=document.getElementById('pcPager');
+let pcPages=[],pcIdx=0,pcBusy=false,pcDeckOpen=false;
+const esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function pcPageInner(n){
+  const ch=CHAPTERS[cCur],paras=pcPages[n]||[];
+  const header=n===0
+    ?`<div class="pp-stamp"><img src="${coverSrc(cCur)}"></div>
+      <div class="pp-era">${ch.year} · ${ch.era.replace(/\s/g,'')}</div>
+      <div class="pp-ti">${ch.title}</div><div class="pp-rule"></div>`
+    :`<div class="pp-era" style="margin-top:2px">${ch.year} · ${ch.title}</div>
+      <div class="pp-rule" style="margin:4px 0 14px"></div>`;
+  return `${header}<div class="pp-body">${paras.map(u=>`<p>${esc(u)}</p>`).join('')}</div>
+    <div class="pp-foot"><span>TIME ODE · 留声</span><span>${String(n+1).padStart(2,'0')} / ${String(pcPages.length).padStart(2,'0')}</span></div>`;
+}
+/* blank fresh paper face shown while the page is actually turning (text fades in after it lands) */
+function pcTurnInner(n){
+  const ch=CHAPTERS[cCur];
+  return `<div class="pp-era" style="opacity:.55">${ch.year} · ${ch.title}</div>
+    <div class="pp-rule" style="opacity:.45;margin:6px 0 14px"></div>
+    <div class="pp-body"></div>
+    <div class="pp-foot"><span>TIME ODE · 留声</span><span>${String(n+1).padStart(2,'0')} / ${String(pcPages.length).padStart(2,'0')}</span></div>`;
+}
+function buildPages(ch){
+  const units=[];
+  ch.paras.forEach(t=>{
+    if(t.length>118){
+      const parts=t.match(/[^。！？…]+[。！？…]?/g)||[t];let buf='';
+      parts.forEach(pt=>{if((buf+pt).length>110&&buf){units.push(buf);buf=pt;}else buf+=pt;});
+      if(buf)units.push(buf);
+    } else units.push(t);
+  });
+  const pages=[];let ui=0,no=0;
+  const probe=document.createElement('div');
+  probe.className='pc-measure';
+  document.body.appendChild(probe);
+  const head=n=>n===0
+    ?`<div class="m-era" style="margin-top:30px">${CHAPTERS[cCur].year}</div><div class="m-ti">${CHAPTERS[cCur].title}</div><div class="m-rule"></div>`
+    :`<div class="m-era" style="margin-top:2px">${CHAPTERS[cCur].title}</div><div class="m-rule" style="margin:4px 0 14px"></div>`;
+  while(ui<units.length){
+    let cur=[];
+    while(ui<units.length){
+      const trial=cur.concat([units[ui]]);
+      probe.innerHTML=`${head(no)}<div class="m-body">${trial.map(u=>`<p>${esc(u)}</p>`).join('')}</div>`;
+      const body=probe.querySelector('.m-body');
+      if(body.scrollHeight>body.clientHeight+1&&cur.length)break;
+      cur=trial;ui++;
+    }
+    pages.push(cur);no++;
+  }
+  document.body.removeChild(probe);
+  return pages;
+}
+function pcUpdatePager(){
+  pcPager.textContent=pcDeckOpen
+    ?`${String(pcIdx+1).padStart(2,'0')} / ${String(pcPages.length).padStart(2,'0')}`
+    :'POSTCARD · 唱片明信片';
+  pcPrev.disabled=!pcDeckOpen;
+  pcNext.disabled=pcDeckOpen&&pcIdx>=pcPages.length-1;
+}
+function openPostcard(){
+  if(!window.MEMOIR||!window.MEMOIR[cCur])return;
+  pcPages=buildPages(window.MEMOIR[cCur]);pcIdx=0;
+  const ch=CHAPTERS[cCur];
+  cardEl.style.setProperty('--pc-leather',ch.leather);
+  pcCover.innerHTML=`<div class="pc-groove"><span class="dot"></span></div>
+    <div class="pc-era">${ch.year} · ${ch.era.replace(/\s/g,'')}</div>
+    <div class="pc-ti">${ch.title}</div>
+    <div class="pc-hint">轻 轻 翻 开 这 段 时 光</div>`;
+  pcPage.innerHTML=pcPageInner(0);pcPage.classList.add('pcur');pcPage.classList.remove('pcIn','pcPre');pcFlip.innerHTML='';
+  pcFlip.style.transform='';pcDeckOpen=false;pcBusy=false;
+  cardEl.classList.remove('opened');
+  requestAnimationFrame(()=>cardEl.classList.add('show'));
+  pcUpdatePager();
+}
+function closePostcard(){
+  cardEl.classList.remove('show','opened');
+  pcDeckOpen=false;pcBusy=false;
+  pcFlip.classList.remove('flipping');pcFlip.style.transform='';pcFlip.innerHTML='';
+  pcPage.classList.remove('pcPre','pcIn');
+}
+function flipPage(dir){
+  if(pcBusy)return;
+  const from=pcIdx,to=pcIdx+dir;
+  if(to<0||to>=pcPages.length)return;
+  pcBusy=true;
+  const BLANK=''; // blank fresh-paper face (no text at all)
+  pcFlip.style.transition='none';
+  if(dir>0){
+    // forward: the current page rides out on the turning leaf front; the base is ALREADY the target page
+    // but its text is hidden (pcPre), so the next page never appears until the turn completes.
+    pcPage.classList.remove('pcIn');
+    pcPage.innerHTML=pcPageInner(to);
+    pcPage.classList.add('pcur','pcPre');
+    pcFlip.innerHTML=`<div class="pf">${pcPageInner(from)}</div><div class="pf pf-back">${BLANK}</div>`;
+    pcFlip.style.transform='rotateY(0deg)';
+    void pcFlip.offsetWidth;
+    pcFlip.classList.add('flipping');pcFlip.style.transition='';
+    pcFlip.style.transform='rotateY(-180deg)';
+  }else{
+    // reverse: the current page stays still as the base; a blank leaf swings back in from the left.
+    pcPage.classList.add('pcur');
+    pcFlip.innerHTML=`<div class="pf">${BLANK}</div><div class="pf pf-back">${BLANK}</div>`;
+    pcFlip.style.transform='rotateY(-180deg)';
+    void pcFlip.offsetWidth;
+    pcFlip.classList.add('flipping');pcFlip.style.transition='';
+    pcFlip.style.transform='rotateY(0deg)';
+  }
+  pcIdx=to;
+  pcUpdatePager();
+}
+function pcReveal(){
+  // settle the base as a blank target page, then let its text fade in slowly
+  pcFlip.classList.remove('flipping');pcFlip.style.transform='';
+  pcPage.classList.remove('pcIn');
+  pcPage.innerHTML=pcPageInner(pcIdx);pcPage.classList.add('pcur','pcPre');
+  pcFlip.innerHTML='';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    pcPage.classList.remove('pcPre');void pcPage.offsetWidth;pcPage.classList.add('pcIn');
+    pcBusy=false;pcUpdatePager();
+  }));
+}
+pcFlip.addEventListener('transitionend',e=>{
+  if(e.propertyName!=='transform'||!pcBusy)return;
+  pcReveal();
+});
+pcNext.addEventListener('click',()=>{
+  if(!pcDeckOpen){pcDeckOpen=true;cardEl.classList.add('opened');pcUpdatePager();return;}
+  flipPage(1);
+});
+pcPrev.addEventListener('click',()=>{
+  if(pcIdx===0){pcDeckOpen=false;cardEl.classList.remove('opened');pcPage.innerHTML=pcPageInner(0);pcPage.classList.remove('pcIn','pcPre');pcFlip.innerHTML='';pcUpdatePager();return;}
+  flipPage(-1);
+});
+document.getElementById('cCard').addEventListener('click',openPostcard);
+document.getElementById('pcClose').addEventListener('click',closePostcard);
+cardEl.querySelector('.card-scrim').addEventListener('click',closePostcard);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cardEl.classList.contains('show'))closePostcard();});
+
+/* scaling is handled by the fit script before this module */
+/* HOME tick */
+const hClock=new THREE.Clock();let hSpinVel=0;
+(function htick(){
+  requestAnimationFrame(htick);
+  if(window.__freeze)return;
+  const dt=Math.min(hClock.getDelta(),.25);
+  stepTweens(dt);
+  // push the live leather colour into the GLB shader (changed off-screen on chapter switch)
+  if(leatherMat&&leatherMat.userData.shader){
+    const u=leatherMat.userData.shader.uniforms;
+    u.uHue.value=homeHue;u.uMix.value=homeMix;
+  }
+  // drag inertia after release, then a gentle idle showcase rotation (on the active strip machine)
+  const am=activeModel();
+  if(am&&!hDrag&&!transitionBusy){
+    if(Math.abs(hVelY)>.0001){
+      am.rotation.y+=hVelY;hVelY*=Math.pow(.94,dt*60);
+    }else if(!slideBusy){
+      am.rotation.y+=dt*0.12;
+    }
+  }
+  // home idle spins the active strip machine's record; during the chapter transition the
+  // swapped-in hModel's record spins
+  const spinObj=(hModel&&hModel.visible)?hSpinner:hActiveSpinner;
+  if(spinObj){
+    const target=hPlaying?rpm/60*Math.PI*2:0;
+    hSpinVel+=(target-hSpinVel)*Math.min(1,dt*(hPlaying?2.2:1.1));
+    if(Math.abs(hSpinVel)<.0006&&!hPlaying)hSpinVel=0;
+    spinObj.rotation.y+=hSpinVel*dt;
+  }
+  const hEl=document.getElementById('home');
+  if(transitionBusy||!hEl.classList.contains('hide')){updateStripShadows();hRenderer.render(hScene,hCamera);}
+})();
+</script>
+</body>
+</html>

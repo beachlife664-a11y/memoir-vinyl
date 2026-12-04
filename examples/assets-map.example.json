@@ -1,0 +1,9 @@
+{
+  "assets/turntable.glb": "https://example.com/memoir/turntable.glb",
+  "assets/toca_record.glb": "https://example.com/memoir/toca_record.glb",
+  "assets/kraft.jpg": "https://example.com/memoir/kraft.jpg",
+  "assets/covers/c0.jpg": "https://example.com/memoir/c0.jpg",
+  "assets/vinyl_0.png": "https://example.com/memoir/vinyl_0.png",
+  "assets/audio/chapters/ch0.mp3": "https://example.com/memoir/ch0.mp3",
+  "assets/audio/music/home.mp3": "https://example.com/memoir/home.mp3"
+}
